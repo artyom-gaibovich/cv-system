@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "cv-system/resume.schema.json",
+  "title": "Резюме соискателя — каноническая структура данных",
+  "type": "object",
+  "required": ["personal", "experience"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {"type": "string"},
+        "source_format": {"type": "string", "enum": ["pdf", "md", "txt", "docx", "html", "text"]},
+        "parsed_at": {"type": "string", "description": "ISO-8601 момент разбора"},
+        "candidate_slug": {"type": "string", "description": "kebab-латиница по ФИО для имени файла"},
+        "target_role": {"type": ["string", "null"], "description": "Целевая роль адаптации: для проверки соответствия роли содержанию"}
+      }
+    },
+    "personal": {
+      "type": "object",
+      "required": ["full_name"],
+      "additionalProperties": false,
+      "properties": {
+        "full_name": {"type": "string"},
+        "gender": {"type": ["string", "null"]},
+        "age": {"type": ["integer", "null"]},
+        "birth_date": {"type": ["string", "null"], "description": "YYYY-MM-DD"},
+        "contacts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "phone": {"type": ["string", "null"]},
+            "email": {"type": ["string", "null"]},
+            "telegram": {"type": ["string", "null"]},
+            "other": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "location": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "city": {"type": ["string", "null"]},
+            "metro": {"type": ["string", "null"]}
+          }
+        },
+        "citizenship": {"type": ["string", "null"]},
+        "work_permit": {"type": ["string", "null"]},
+        "relocation": {"type": ["string", "boolean", "null"]},
+        "business_trips": {"type": ["string", "boolean", "null"]}
+      }
+    },
+    "desired_position": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {"type": ["string", "null"]},
+        "specializations": {"type": "array", "items": {"type": "string"}},
+        "employment_type": {"type": "array", "items": {"type": "string"}},
+        "work_format": {"type": ["string", "null"], "description": "Необязательно: удалённо / офис / гибрид"},
+        "commute_time": {"type": ["string", "null"], "description": "Необязательно: время в пути до работы"},
+        "salary": {
+          "type": "object",
+          "description": "Необязательно",
+          "additionalProperties": false,
+          "properties": {
+            "amount": {"type": ["number", "null"]},
+            "currency": {"type": ["string", "null"]}
+          }
+        }
+      }
+    },
+    "experience": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Обязательный раздел: минимум одна запись опыта",
+      "items": {
+        "type": "object",
+        "required": ["company", "position", "period"],
+        "additionalProperties": false,
+        "properties": {
+          "company": {"type": "string"},
+          "industry": {"type": ["string", "null"]},
+          "period": {
+            "type": "object",
+            "required": ["start"],
+            "additionalProperties": false,
+            "properties": {
+              "start": {"type": "string", "description": "YYYY-MM"},
+              "end": {"type": ["string", "null"], "description": "YYYY-MM или \"present\""},
+              "duration_months": {"type": ["integer", "null"]}
+            }
+          },
+          "position": {"type": "string"},
+          "project": {"type": ["string", "null"]},
+          "achievements": {"type": "array", "items": {"type": "string"}},
+          "technologies": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "level": {"type": ["string", "null"]},
+          "institution": {"type": ["string", "null"]},
+          "graduation_year": {"type": ["integer", "null"]},
+          "specialty": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "skills": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "language": {"type": ["string", "null"]},
+              "level": {"type": ["string", "null"]}
+            }
+          }
+        },
+        "professional": {"type": "array", "items": {"type": "string"}},
+        "target_keywords": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "about": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": {"type": ["string", "null"]},
+        "motivation": {"type": ["string", "null"]},
+        "extra_contacts": {"type": ["string", "null"]}
+      }
+    }
+  }
+}
