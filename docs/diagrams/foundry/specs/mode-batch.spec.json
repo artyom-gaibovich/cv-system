@@ -1,0 +1,38 @@
+{
+  "pid": "FND-BATCH",
+  "name": "Foundry — пакетный режим адаптации резюме",
+  "documentation": "Адаптация резюме под пул топ-N подходящих вакансий: Foundry ранжирует вакансии и в цикле собирает по версии резюме на каждую вакансию, затем соискатель ревьюит пакет.",
+  "participant": "Экосистема целевого резюме",
+  "lanes": ["Соискатель", "Источники (Prospector / Experience Mining)", "Foundry", "Площадка (hh.ru)"],
+  "nodes": [
+    {"id": "start",   "kind": "start",   "name": "Задаёт нишу и размер пула N", "lane": 0},
+    {"id": "p_pool",  "kind": "task",    "name": "Отдаёт топ-N вакансий и их структуру", "lane": 1},
+    {"id": "em_exp",  "kind": "task",    "name": "Отдаёт профиль и активы опыта", "lane": 1},
+    {"id": "f_rankv", "kind": "task",    "name": "Ранжирует вакансии по совпадению с опытом", "lane": 2},
+    {"id": "f_next",  "kind": "task",    "name": "Берёт следующую вакансию из пула", "lane": 2},
+    {"id": "f_match", "kind": "task",    "name": "Матчит опыт под требования вакансии", "lane": 2},
+    {"id": "f_build", "kind": "task",    "name": "Формулирует и собирает версию резюме (адаптер)", "lane": 2},
+    {"id": "g_more",  "kind": "gateway", "name": "Ещё вакансии в пуле?", "lane": 2},
+    {"id": "c_rev",   "kind": "task",    "name": "Ревьюит пакет резюме", "lane": 0},
+    {"id": "g_ok",    "kind": "gateway", "name": "Все версии ок?", "lane": 0},
+    {"id": "c_redo",  "kind": "task",    "name": "Отмечает версии на доработку", "lane": 0, "row": "rework"},
+    {"id": "pf_exp",  "kind": "task",    "name": "Экспорт пакета резюме на hh.ru", "lane": 3},
+    {"id": "end",     "kind": "end",     "name": "Пакет целевых резюме готов", "lane": 3}
+  ],
+  "edges": [
+    {"source": "start",   "target": "p_pool"},
+    {"source": "p_pool",  "target": "em_exp"},
+    {"source": "em_exp",  "target": "f_rankv"},
+    {"source": "f_rankv", "target": "f_next"},
+    {"source": "f_next",  "target": "f_match"},
+    {"source": "f_match", "target": "f_build"},
+    {"source": "f_build", "target": "g_more"},
+    {"source": "g_more",  "target": "f_next", "name": "да, ещё", "back": true},
+    {"source": "g_more",  "target": "c_rev", "name": "пул пуст"},
+    {"source": "c_rev",   "target": "g_ok"},
+    {"source": "g_ok",    "target": "c_redo", "name": "нет"},
+    {"source": "c_redo",  "target": "f_next", "back": true},
+    {"source": "g_ok",    "target": "pf_exp", "name": "да"},
+    {"source": "pf_exp",  "target": "end"}
+  ]
+}

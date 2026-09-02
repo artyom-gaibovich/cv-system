@@ -1,0 +1,42 @@
+{
+  "pid": "FND-NICHE",
+  "name": "Foundry — нишевый режим адаптации резюме",
+  "documentation": "Сборка целевого резюме под агрегированный спрос ниши: резюме насыщается частотными требованиями и навыками (word frequency из Prospector) для попадания в топ выдачи площадки.",
+  "participant": "Экосистема целевого резюме",
+  "lanes": ["Соискатель", "Источники (Prospector / Experience Mining)", "Foundry", "Площадка (hh.ru)"],
+  "nodes": [
+    {"id": "start",   "kind": "start",   "name": "Задаёт нишу и площадку", "lane": 0},
+    {"id": "p_freq",  "kind": "task",    "name": "Отдаёт частотный анализ спроса ниши", "lane": 1},
+    {"id": "em_exp",  "kind": "task",    "name": "Отдаёт профиль и активы опыта", "lane": 1},
+    {"id": "f_kw",    "kind": "task",    "name": "Строит профиль ключевых слов ниши", "lane": 2},
+    {"id": "f_match", "kind": "task",    "name": "Матчит опыт против частотных требований", "lane": 2},
+    {"id": "g_cov",   "kind": "gateway", "name": "Покрытие достаточно?", "lane": 2},
+    {"id": "f_gap",   "kind": "task",    "name": "Расширяет отбор опыта, отмечает пробелы", "lane": 2, "row": "rework"},
+    {"id": "f_rank",  "kind": "task",    "name": "Отбирает и ранжирует релевантные активы", "lane": 2},
+    {"id": "f_form",  "kind": "task",    "name": "Формулирует пункты под ключевые слова ниши", "lane": 2},
+    {"id": "f_build", "kind": "task",    "name": "Собирает резюме под формат площадки (адаптер)", "lane": 2},
+    {"id": "c_rev",   "kind": "task",    "name": "Ревьюит резюме", "lane": 0},
+    {"id": "g_ok",    "kind": "gateway", "name": "Принять?", "lane": 0},
+    {"id": "c_fix",   "kind": "task",    "name": "Вносит правки, уточняет цель", "lane": 0, "row": "rework"},
+    {"id": "pf_exp",  "kind": "task",    "name": "Импорт резюме на hh.ru", "lane": 3},
+    {"id": "end",     "kind": "end",     "name": "Целевое резюме под нишу готово", "lane": 3}
+  ],
+  "edges": [
+    {"source": "start",   "target": "p_freq"},
+    {"source": "p_freq",  "target": "em_exp"},
+    {"source": "em_exp",  "target": "f_kw"},
+    {"source": "f_kw",    "target": "f_match"},
+    {"source": "f_match", "target": "g_cov"},
+    {"source": "g_cov",   "target": "f_gap", "name": "нет"},
+    {"source": "f_gap",   "target": "f_match", "back": true},
+    {"source": "g_cov",   "target": "f_rank", "name": "да"},
+    {"source": "f_rank",  "target": "f_form"},
+    {"source": "f_form",  "target": "f_build"},
+    {"source": "f_build", "target": "c_rev"},
+    {"source": "c_rev",   "target": "g_ok"},
+    {"source": "g_ok",    "target": "c_fix", "name": "нет"},
+    {"source": "c_fix",   "target": "f_form", "back": true},
+    {"source": "g_ok",    "target": "pf_exp", "name": "да"},
+    {"source": "pf_exp",  "target": "end"}
+  ]
+}
