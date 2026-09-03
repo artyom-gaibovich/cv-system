@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Движок валидации резюме: строит JSON-отчёт с вердиктом по каждому пункту опыта
+и итоговым гейтом «стоит ли вообще адаптировать».
+
+Реализует детерминированную часть категории правил FX (rules/categories/fx.json):
+универсальные следствия (FX-009), клише (FX-013), декоративные метрики (FX-008),
+одинаковый стек между работами (FX-006/010), доменная специфика (FX-014),
+дубли-ключевики навыков (CR-002). Семантические проверки (FX-002/004/015/016) —
+за навыком/LLM: в отчёте под них оставлены поля llm_verdict.
+
+Отчёт всегда строится ПЕРВЫМ: если гейт не пройден — адаптация не имеет смысла.
+
+Чистый Python 3, без внешних зависимостей.
+
+Пример:
+    python3 tools/review/report.py output/resumes/Version..._resume_slug.json
+"""
+
+import argparse
+import json
+import os
+import re
+from datetime import datetime
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+FX_PATH = os.path.join(ROOT, "rules", "categories", "fx.json")
+
+TOKEN_RE = re.compile(r"[a-zа-яё0-9+#/.]+", re.IGNORECASE)
+
+# FX-009: универсальные следствия — позитивный итог, приписываемый любой работе.
+UNIVERSAL_CONSEQUENCES = [
+    "упрост", "снизил риск регресс", "снизило риск регресс", "повысил стабильн",
+    "повысило стабильн", "повышал стабильн", "повышало стабильн",
+    "быстрее находить проблем", "удобно развива", "снизило количество ручных",
+    "снизил количество ручных", "упростило сопровожден", "упрощало поддержк",
+    "упрощал поддержк", "улучшало поддерж",
+]
+
+# FX-013: универсальные инженерные клише — описание «хорошего backend», а не вклада.
+GENERIC_CLICHES = [
+    "надёжные backend", "надежные backend", "event-driven", "идемпотентн",
+    "observability", "поддерживаемая архитектура", "отказоустойчив",
+    "высоконагруж", "производительн", "масштабируем", "чистый код", "best practices",
+]
+
+# FX-008: слова методики измерения рядом с метрикой.
+METHODOLOGY_WORDS = [
+    "explain", "analyze", "benchmark", "bench", "p50", "p95", "p99", "percentile",
+    "перцентил", "workload", "baseline", "rss", "heap", "профил", "pprof",
+    "нагрузочн", "замер", "инструмент", "до/после", "line coverage", "branch",
+]
+
+# Метрика-улучшение: проценты и кратные ускорения возле глаголов улучшения.
+PERCENT_RE = re.compile(r"\b\d+([.,]\d+)?\s?%|\bв\s+\d+([.,]\d+)?\s?раз", re.IGNORECASE)
+IMPROVE_VERBS = ["снизил", "повысил", "ускорил", "увеличил", "сократил", "уменьшил", "поднял"]
+
+# Известные технологические токены — чтобы отделить специфику от стека.
+TECH_TOKENS = {
+    "go", "golang", "postgresql", "postgres", "redis", "kafka", "temporal", "grpc",
+    "rest", "http", "https", "docker", "kubernetes", "k8s", "gitlab", "ci/cd",
+    "prometheus", "grafana", "elk", "elasticsearch", "mongodb", "mysql", "sql",
+    "nosql", "rabbitmq", "clickhouse", "linux", "api", "backend", "devops", "helm",
+    "chi", "gin", "fiber", "pgx", "s3", "aws", "pprof", "sync.pool", "outbox",
+}
+
+
+def load_json(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def load_fx_index():
+    try:
+        fx = load_json(FX_PATH)
+    except OSError:
+        return {}
+    return {r["id"]: r for r in fx.get("rules", [])}
+
+
+def norm(text):
+    return (text or "").strip().lower()
+
+
+def tokenize(text):
+    return [t for t in TOKEN_RE.findall(norm(text))]
+
+
+def contains_any(text_low, needles):
+    return [n for n in needles if n in text_low]
+
+
+def specificity_score(text, decorative_metric=False):
+    """Грубый сигнал предметной специфики: структурные цифры, кавычки-«», перечни в
+    скобках, капитализированные не-технические токены. Декоративная метрика-улучшение
+    (процент без методики) специфику НЕ повышает — её отдельно штрафует FX-008."""
+    score = 0
+    # Цифру засчитываем как специфику, только если это не единственная — декоративная — метрика.
+    if re.search(r"\d", text) and not (decorative_metric and len(re.findall(r"\d+", text)) <= 1):
+        score += 1
+    if "«" in text or "»" in text or '"' in text:
+        score += 1
+    if re.search(r"\([^)]{8,}\)", text):  # содержательный перечень в скобках
+        score += 1
+    for m in re.findall(r"\b[A-ZА-ЯЁ][a-zA-Zа-яё\-]{2,}\b", text):
+        if m.lower() not in TECH_TOKENS:
+            score += 1
+            break
+    return score
+
+
+def review_achievement(text):
+    low = norm(text)
+    has_metric = bool(PERCENT_RE.search(text))
+    method_hit = contains_any(low, METHODOLOGY_WORDS)
+    uni = contains_any(low, UNIVERSAL_CONSEQUENCES)
+    cliche = contains_any(low, GENERIC_CLICHES)
+    improve = any(v in low for v in IMPROVE_VERBS)
+    decorative_metric = has_metric and improve and not method_hit
+    spec = specificity_score(text, decorative_metric=decorative_metric)
+
+    findings = []
+    if uni and spec == 0:
+        findings.append({"rule": "FX-009", "severity": "weak",
+                         "note": "Универсальное следствие без предметной конкретики: " + ", ".join(uni)})
+    if has_metric and improve and not method_hit:
+        findings.append({"rule": "FX-008", "severity": "weak",
+                         "note": "Метрика-улучшение без методики измерения (workload/baseline/инструмент)."})
+    if cliche and spec == 0:
+        findings.append({"rule": "FX-013", "severity": "weak",
+                         "note": "Инженерные клише без конкретного вклада: " + ", ".join(cliche)})
+
+    if spec == 0 and (uni or cliche):
+        verdict = "low_depth"
+    elif spec >= 2:
+        verdict = "specific"
+    else:
+        verdict = "thin"
+
+    return {
+        "quote": text,
+        "signals": {
+            "specificity": spec,
+            "has_metric": has_metric,
+            "has_methodology": bool(method_hit),
+            "universal_consequence": bool(uni),
+            "generic_cliche": bool(cliche),
+        },
+        "findings": findings,
+        "verdict_prelim": verdict,
+        "llm_verdict": None,
+    }
+
+
+def jaccard(a, b):
+    a, b = set(a), set(b)
+    if not a and not b:
+        return 1.0
+    return len(a & b) / len(a | b) if (a | b) else 0.0
+
+
+def cross_job_similarity(experience):
+    stacks = [[norm(t) for t in (e.get("technologies") or [])] for e in experience]
+    stacks = [s for s in stacks if s]
+    if len(stacks) < 2:
+        return 0.0, []
+    pairs = []
+    for i in range(len(stacks)):
+        for j in range(i + 1, len(stacks)):
+            pairs.append(round(jaccard(stacks[i], stacks[j]), 2))
+    avg = round(sum(pairs) / len(pairs), 2) if pairs else 0.0
+    return avg, pairs
+
+
+# CR-002: группы синонимов-ключевиков; несколько представителей одной группы = дубль.
+SYNONYM_GROUPS = [
+    {"kafka", "apache kafka"},
+    {"rest", "rest api", "api", "http", "https"},
+    {"ci/cd", "gitlab ci/cd", "gitlab", "devops"},
+    {"observability", "elk", "grafana", "prometheus", "elasticsearch"},
+    {"kubernetes", "k8s"},
+    {"postgresql", "postgres", "sql"},
+    {"go", "golang"},
+]
+
+
+def duplicate_skill_groups(skills):
+    prof = [norm(s) for s in (skills.get("professional") or [])]
+    groups = []
+    for grp in SYNONYM_GROUPS:
+        present = sorted({s for s in prof if s in grp})
+        if len(present) > 1:
+            groups.append(present)
+    return groups
+
+
+def build_report(resume_path):
+    resume = load_json(resume_path)
+    fx_index = load_fx_index()
+
+    experience = resume.get("experience") or []
+    total, hollow, thin = 0, 0, 0
+    exp_out = []
+    for e in experience:
+        ach = [review_achievement(a) for a in (e.get("achievements") or [])]
+        total += len(ach)
+        hollow += sum(1 for a in ach if a["verdict_prelim"] == "low_depth")
+        thin += sum(1 for a in ach if a["verdict_prelim"] == "thin")
+        exp_out.append({
+            "company": e.get("company"),
+            "position": e.get("position"),
+            "technologies": e.get("technologies") or [],
+            "achievements": ach,
+        })
+
+    sim_avg, sim_pairs = cross_job_similarity(experience)
+    dup_groups = duplicate_skill_groups(resume.get("skills") or {})
+
+    section_findings = []
+    if sim_avg >= 0.6:
+        section_findings.append({"rule": "FX-006", "severity": "weak",
+                                 "note": f"Почти одинаковый стек между работами (Jaccard avg={sim_avg}); при разных доменах — красный флаг (FX-010)."})
+    if dup_groups:
+        section_findings.append({"rule": "CR-002", "severity": "soft",
+                                 "note": "Дубли-ключевики в навыках: " + "; ".join("/".join(g) for g in dup_groups)})
+
+    hollow_ratio = round(hollow / total, 2) if total else 0.0
+    # «Тонкие» + полые: пункты со слабой предметной конкретикой (низкая доказательная глубина).
+    low_depth_ratio = round((hollow + thin) / total, 2) if total else 0.0
+
+    # Итоговый предварительный вердикт и гейт (детерминированный; финализирует навык/LLM).
+    reasons = []
+    if hollow_ratio >= 0.4:
+        reasons.append(f"доля полых пунктов {int(hollow_ratio*100)}% ≥ 40% (FX-009/FX-013)")
+    if low_depth_ratio >= 0.6:
+        reasons.append(f"доля пунктов с низкой глубиной {int(low_depth_ratio*100)}% ≥ 60% (FX-002/FX-014)")
+    if sim_avg >= 0.6:
+        reasons.append("одинаковый стек между работами (FX-006/FX-010)")
+    if total == 0:
+        reasons.append("нет достижений для оценки")
+
+    if reasons:
+        overall = "fail"
+    elif hollow_ratio >= 0.2 or low_depth_ratio >= 0.4 or sim_avg >= 0.4 or dup_groups:
+        overall = "weak"
+    else:
+        overall = "pass"
+
+    proceed = overall != "fail"
+
+    return {
+        "meta": {
+            "resume": os.path.abspath(resume_path),
+            "generated_at": datetime.now().isoformat(),
+            "target_role": (resume.get("meta") or {}).get("target_role"),
+            "rules": "rules/categories/fx.json + CR-002",
+        },
+        "summary": {
+            "overall_prelim": overall,
+            "achievements_total": total,
+            "hollow_achievements": hollow,
+            "thin_achievements": thin,
+            "hollow_ratio": hollow_ratio,
+            "low_depth_ratio": low_depth_ratio,
+            "cross_job_similarity_avg": sim_avg,
+            "cross_job_similarity_pairs": sim_pairs,
+            "duplicate_skill_groups": dup_groups,
+        },
+        "sections": {
+            "skills_and_stack_findings": section_findings,
+            "experience": exp_out,
+        },
+        "gate": {
+            "proceed_to_adapt": proceed,
+            "reason": ("; ".join(reasons) if reasons
+                       else "предварительно достаточно глубины для адаптации; финальный вердикт — за ревью/LLM"),
+        },
+        "fx_rules_used": sorted(fx_index.keys()),
+    }
+
+
+def default_out_path(resume_path):
+    slug = os.path.splitext(os.path.basename(resume_path))[0]
+    ts = datetime.now().strftime("%Y%m%d%H%M%S")
+    return os.path.join("output", "review", f"Review{ts}_{slug}.json")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Валидация резюме: JSON-отчёт глубины и гейт адаптации (FX).")
+    ap.add_argument("resume", help="Путь к резюме (каноническая JSON-структура).")
+    ap.add_argument("-o", "--output", help="Куда сохранить отчёт (по умолчанию output/review/Review...json).")
+    args = ap.parse_args(argv)
+
+    report = build_report(args.resume)
+    out = args.output or default_out_path(args.resume)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(report, fh, ensure_ascii=False, indent=2)
+
+    s = report["summary"]
+    g = report["gate"]
+    print(f"Отчёт валидации сохранён: {out}")
+    print(f"Предварительный вердикт: {s['overall_prelim'].upper()}")
+    print(f"Полых пунктов: {s['hollow_achievements']}/{s['achievements_total']} ({int(s['hollow_ratio']*100)}%)")
+    print(f"Схожесть стека между работами: {s['cross_job_similarity_avg']}")
+    print(f"Гейт адаптации: {'ПРОЙДЕН' if g['proceed_to_adapt'] else 'НЕ ПРОЙДЕН'} — {g['reason']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

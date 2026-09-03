@@ -9,13 +9,15 @@
 PYTHON ?= python3
 RESUME_DIR := tools/resume
 ADAPT_DIR := tools/adapt
+REVIEW_DIR := tools/review
 MD_DIR := output/md
+REVIEW_MD_DIR := output/review
 
 # Параметры нишевой адаптации (make adapt-plan)
 PROFILE ?= balance
 CAP ?= 30
 
-.PHONY: resume resume-md resume-validate adapt-plan
+.PHONY: resume resume-md resume-validate adapt-plan review review-md
 
 ## resume-md: собрать Markdown из резюме-JSON в output/md/ (путь в JSON=...)
 resume-md:
@@ -39,3 +41,14 @@ adapt-plan:
 	@$(PYTHON) $(ADAPT_DIR)/plan.py --resume "$(RESUME)" \
 		--artifacts-dir "$(ARTIFACTS)" --prefix "$(PREFIX)" \
 		--profile "$(PROFILE)" --cap "$(CAP)"
+
+## review: валидация резюме — JSON-отчёт глубины и гейт адаптации (путь в JSON=...)
+review:
+	@test -n "$(JSON)" || { echo "Укажите путь: make review JSON=<файл.json>"; exit 2; }
+	@$(PYTHON) $(REVIEW_DIR)/report.py "$(JSON)"
+
+## review-md: компиляция отчёта валидации в Markdown (путь в REPORT=...)
+review-md:
+	@test -n "$(REPORT)" || { echo "Укажите путь: make review-md REPORT=<отчёт.json>"; exit 2; }
+	@mkdir -p $(REVIEW_MD_DIR)
+	@$(PYTHON) $(REVIEW_DIR)/render_md.py "$(REPORT)" -o "$(REVIEW_MD_DIR)/$$(basename "$(REPORT)" .json).md"
