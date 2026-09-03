@@ -1,0 +1,37 @@
+{
+  "category": {
+    "id": "KW",
+    "name": "Ключи и выдача (Keywords / Retrieval)",
+    "purpose": "Отбор и размещение частотных ключей ниши для попадания в топ выдачи площадки (нишевый режим). Отвечает за плотность под автофильтры, не за содержание.",
+    "kind": "selection",
+    "role_agnostic": true,
+    "severity_scale": ["blocker", "weak", "soft"],
+    "provenance": "Из правил отбора ключей UC-001 (docs/use-cases/uc-001). Движок: tools/adapt/plan.py."
+  },
+  "rules": [
+    {"id": "KW-001", "severity": "weak", "check": "deterministic",
+     "statement": "Сигнал спроса — df_pct (доля вакансий ниши), не tf. Ранжирование ключей по убыванию df_pct.",
+     "rationale": "df_pct меряет широту спроса по вакансиям, tf — повтор внутри одного документа."},
+    {"id": "KW-002", "severity": "weak", "check": "mixed",
+     "statement": "Двухканальная модель: список навыков ← только skills.csv (канон); стек проекта и формулировки ← requirements/responsibilities/nice_to_have.",
+     "rationale": "Разводит чистый список навыков и обогащение тела; разные источники — разные приёмники."},
+    {"id": "KW-003", "severity": "weak", "check": "deterministic",
+     "statement": "Шумофильтр: whitelist = токены skills.csv ∪ доменный словарь; стоп-слова и языковые уровни отсекать.",
+     "rationale": "requirements/responsibilities зашумлены грамматикой (опыт, работа, год, для)."},
+    {"id": "KW-004", "severity": "soft", "check": "deterministic", "detector": "skills_cap",
+     "statement": "Кэп списка навыков ≈30 (конфигурируемый под площадку), приоритет hard skills → must-have → responsibilities → nice_to_have.",
+     "rationale": "Поле автофильтров вмещает ограниченный список; разбавление снижает релевантность."},
+    {"id": "KW-005", "severity": "soft", "check": "deterministic", "detector": "synonym_canonicalization",
+     "statement": "Канонизация и дедуп синонимов к канону площадки (go≈golang, apache kafka≈kafka, rest api≈rest).",
+     "rationale": "Синонимы жгут слоты и не добавляют покрытия."},
+    {"id": "KW-006", "severity": "weak", "check": "llm",
+     "statement": "Антиспам-плотность: одно осмысленное вхождение ключа, без стаффинга.",
+     "rationale": "Стаффинг штрафуется площадками и виден человеку; конфликтует с CR-002."},
+    {"id": "KW-007", "severity": "soft", "check": "human",
+     "statement": "Профиль сборки задаёт баланс плотности и правдоподобия: monster / techie / balance.",
+     "rationale": "monster — под фильтры, techie — приоритет CR, balance — компромисс. Инвариант: EV-гейт во всех."}
+  ],
+  "version": [
+    {"version": "1.0.0", "date": "2026-09-03", "task": "CV-006: JSON-таксономия правил резюме", "agent": "Claude Code", "model": "Claude Opus 4.8", "changes": "Перенос правил отбора ключей UC-001 в категорию KW (KW-001..007)."}
+  ]
+}

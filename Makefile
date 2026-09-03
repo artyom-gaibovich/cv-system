@@ -10,6 +10,7 @@ PYTHON ?= python3
 RESUME_DIR := tools/resume
 ADAPT_DIR := tools/adapt
 REVIEW_DIR := tools/review
+RULES_DIR := rules
 MD_DIR := output/md
 REVIEW_MD_DIR := output/review
 
@@ -17,7 +18,7 @@ REVIEW_MD_DIR := output/review
 PROFILE ?= balance
 CAP ?= 30
 
-.PHONY: resume resume-md resume-validate adapt-plan review review-md
+.PHONY: resume resume-md resume-validate adapt-plan review review-md rules-md
 
 ## resume-md: собрать Markdown из резюме-JSON в output/md/ (путь в JSON=...)
 resume-md:
@@ -52,3 +53,7 @@ review-md:
 	@test -n "$(REPORT)" || { echo "Укажите путь: make review-md REPORT=<отчёт.json>"; exit 2; }
 	@mkdir -p $(REVIEW_MD_DIR)
 	@$(PYTHON) $(REVIEW_DIR)/render_md.py "$(REPORT)" -o "$(REVIEW_MD_DIR)/$$(basename "$(REPORT)" .json).md"
+
+## rules-md: компиляция JSON-реестра правил в Markdown (docs/rules/)
+rules-md:
+	@$(PYTHON) $(RULES_DIR)/compile.py

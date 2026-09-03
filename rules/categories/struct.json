@@ -1,0 +1,28 @@
+{
+  "category": {
+    "id": "STRUCT",
+    "name": "Структура и контракт данных (Structure)",
+    "purpose": "Каноническая структура резюме: обязательные поля, форматы дат, запрет выдумки при извлечении. Основа для всех остальных категорий.",
+    "kind": "validation",
+    "role_agnostic": true,
+    "severity_scale": ["blocker", "weak", "soft"],
+    "provenance": "Из контракта tools/resume/schema.json и навыка resume-structure."
+  },
+  "rules": [
+    {"id": "STRUCT-001", "severity": "blocker", "check": "deterministic", "detector": "schema_validate",
+     "statement": "Резюме соответствует канонической схеме tools/resume/schema.json.",
+     "rationale": "Единая структура — предпосылка автоматической обработки."},
+    {"id": "STRUCT-002", "severity": "blocker", "check": "deterministic",
+     "statement": "Обязательны personal.full_name и непустой experience; запись опыта — с company, position, period.start.",
+     "rationale": "Без опыта резюме не оценивается и не адаптируется."},
+    {"id": "STRUCT-003", "severity": "weak", "check": "deterministic",
+     "statement": "Даты периодов — YYYY-MM; текущее место — end:\"present\"; конец не раньше начала, без пересечений.",
+     "rationale": "Нормализованные даты нужны для проверки непрерывности стажа."},
+    {"id": "STRUCT-004", "severity": "weak", "check": "llm",
+     "statement": "Не выдумывать данные при извлечении: чего нет — null или пустой список, а не догадка.",
+     "rationale": "Извлечение не должно порождать факты, которых нет в источнике."}
+  ],
+  "version": [
+    {"version": "1.0.0", "date": "2026-09-03", "task": "CV-006: JSON-таксономия правил резюме", "agent": "Claude Code", "model": "Claude Opus 4.8", "changes": "Начальное создание категории STRUCT (STRUCT-001..004) поверх schema.json и resume-structure."}
+  ]
+}
