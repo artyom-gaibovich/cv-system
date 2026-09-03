@@ -1,0 +1,55 @@
+﻿skill,df,df_pct
+golang,85,55.6
+postgresql,64,41.8
+go,34,22.2
+kafka,25,16.3
+kubernetes,23,15.0
+docker,20,13.1
+redis,18,11.8
+linux,15,9.8
+it,14,9.2
+sql,13,8.5
+apache kafka,12,7.8
+backend,12,7.8
+rest api,12,7.8
+rest,11,7.2
+clickhouse,10,6.5
+rabbitmq,10,6.5
+ci/cd,9,5.9
+git,9,5.9
+grpc,9,5.9
+микросервисная архитектура,8,5.2
+английский — b1 — средний,7,4.6
+разработка по,7,4.6
+http,6,3.9
+разработка платформы,6,3.9
+devops,5,3.3
+торговая площадка,5,3.3
+api,4,2.6
+mysql,4,2.6
+grafana,3,2.0
+java,3,2.0
+python,3,2.0
+solid,3,2.0
+swagger,3,2.0
+английский — b2 — средне-продвинутый,3,2.0
+управление командой,3,2.0
+agile,2,1.3
+ansible,2,1.3
+fintech,2,1.3
+gitlab,2,1.3
+https,2,1.3
+javascript,2,1.3
+observability,2,1.3
+prometheus,2,1.3
+react,2,1.3
+scrum,2,1.3
+spring framework,2,1.3
+teamleading,2,1.3
+typescript,2,1.3
+алгоритмы и структуры данных,2,1.3
+английский язык,2,1.3
+базы данных,2,1.3
+разработка склада,2,1.3
+руководство коллективом,2,1.3
+финансы,2,1.3

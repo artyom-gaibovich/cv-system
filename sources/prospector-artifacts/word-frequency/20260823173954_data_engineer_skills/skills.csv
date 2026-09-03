@@ -1,0 +1,329 @@
+﻿skill,df,df_pct
+python,74,28.1
+sql,66,25.1
+postgresql,33,12.5
+apache airflow,30,11.4
+clickhouse,28,10.6
+etl,24,9.1
+dwh,17,6.5
+git,15,5.7
+apache kafka,14,5.3
+spark,14,5.3
+hadoop,12,4.6
+airflow,10,3.8
+big data,10,3.8
+greenplum,10,3.8
+linux,10,3.8
+kubernetes,9,3.4
+llm,9,3.4
+pandas,9,3.4
+apache spark,8,3.0
+ms sql,8,3.0
+английский — b2 — средне-продвинутый,8,3.0
+api,7,2.7
+docker,7,2.7
+grafana,7,2.7
+oracle,7,2.7
+fastapi,6,2.3
+kafka,6,2.3
+pyspark,6,2.3
+английский — b1 — средний,6,2.3
+java,5,1.9
+power bi,5,1.9
+apache hive,4,1.5
+data analysis,4,1.5
+dbt,4,1.5
+machine learning,4,1.5
+mlflow,4,1.5
+mlops,4,1.5
+mysql,4,1.5
+анализ данных,4,1.5
+английский язык,4,1.5
+apache nifi,3,1.1
+bash,3,1.1
+ci/cd,3,1.1
+gitlab ci,3,1.1
+jenkins,3,1.1
+nifi,3,1.1
+nlp,3,1.1
+numpy,3,1.1
+project management,3,1.1
+prometheus,3,1.1
+pytorch,3,1.1
+rabbitmq,3,1.1
+rag,3,1.1
+redis,3,1.1
+аналитическое мышление,3,1.1
+английский — c1 — продвинутый,3,1.1
+визуализация данных,3,1.1
+математическая статистика,3,1.1
+работа с базами данных,3,1.1
+работа с большим объемом информации,3,1.1
+системный анализ,3,1.1
+субд,3,1.1
+apache superset,2,0.8
+clearml,2,0.8
+dagster,2,0.8
+data lake,2,0.8
+data vault 2.0,2,0.8
+datahub,2,0.8
+django framework,2,0.8
+gitlab,2,0.8
+golang,2,0.8
+groovy,2,0.8
+hdfs,2,0.8
+helm,2,0.8
+informatica,2,0.8
+jira,2,0.8
+json,2,0.8
+langchain,2,0.8
+ms sql server,2,0.8
+nosql,2,0.8
+parquet,2,0.8
+product management,2,0.8
+rest api,2,0.8
+s3,2,0.8
+sas,2,0.8
+talend,2,0.8
+tensorflow,2,0.8
+terraform,2,0.8
+ux,2,0.8
+voip,2,0.8
+xml,2,0.8
+yandex cloud,2,0.8
+zabbix,2,0.8
+анализ требований,2,0.8
+базы данных,2,0.8
+извлечение данных,2,0.8
+прогнозирование,2,0.8
+управление командой,2,0.8
+управленческие навыки,2,0.8
+.net core,1,0.4
+1c: erp,1,0.4
+1c: бухгалтерия,1,0.4
+3ds,1,0.4
+a/b тесты,1,0.4
+adtech,1,0.4
+ai,1,0.4
+ai agents,1,0.4
+air-gap,1,0.4
+algorithm,1,0.4
+algorithmic trading,1,0.4
+amazon web services,1,0.4
+ansible,1,0.4
+apache iceberg,1,0.4
+arenadata (greenplum),1,0.4
+atlassian confluence,1,0.4
+atlassian jira,1,0.4
+aws,1,0.4
+azure,1,0.4
+backtesting,1,0.4
+bi,1,0.4
+bigdata,1,0.4
+boost,1,0.4
+bpmn,1,0.4
+business analysis,1,0.4
+c#,1,0.4
+c++,1,0.4
+ceph,1,0.4
+cgnat,1,0.4
+chatgpt,1,0.4
+classification,1,0.4
+claude ai,1,0.4
+cme,1,0.4
+codex,1,0.4
+computer vision,1,0.4
+confluenc,1,0.4
+confluence,1,0.4
+consistency,1,0.4
+cpu optimization,1,0.4
+credit risk,1,0.4
+credit scoring,1,0.4
+custdev,1,0.4
+data engineer,1,0.4
+data engineering,1,0.4
+data science,1,0.4
+data vault,1,0.4
+data vault 2.0.,1,0.4
+data warehouse,1,0.4
+datalake,1,0.4
+dax,1,0.4
+db2,1,0.4
+deep learning,1,0.4
+delivery,1,0.4
+devops,1,0.4
+digital marketing,1,0.4
+django,1,0.4
+dpi,1,0.4
+elasticsearch,1,0.4
+elt,1,0.4
+etl/elt-потоки,1,0.4
+eventual consistency,1,0.4
+fix protocol,1,0.4
+flink,1,0.4
+flume,1,0.4
+flyte,1,0.4
+gcp,1,0.4
+genai,1,0.4
+generative ai,1,0.4
+geopandas,1,0.4
+gitops,1,0.4
+go,1,0.4
+google analytics,1,0.4
+greenplum db,1,0.4
+grpc,1,0.4
+h3,1,0.4
+hft,1,0.4
+high performance computing,1,0.4
+high-frequency trading,1,0.4
+hive,1,0.4
+http,1,0.4
+hybris,1,0.4
+hyper-v,1,0.4
+inmon,1,0.4
+javascript,1,0.4
+json schema,1,0.4
+jupiter,1,0.4
+jupyter notebook,1,0.4
+k serve,1,0.4
+k8s,1,0.4
+kestra,1,0.4
+kimball,1,0.4
+kotlin,1,0.4
+kubeflow,1,0.4
+langgraph,1,0.4
+llm-модели,1,0.4
+low latency,1,0.4
+low-latency systems,1,0.4
+marquez,1,0.4
+matlab,1,0.4
+mdx,1,0.4
+memory management,1,0.4
+microsoft sql,1,0.4
+mikrotik,1,0.4
+mimo,1,0.4
+minio s3,1,0.4
+ml,1,0.4
+ml infrastructure,1,0.4
+ml pipelines,1,0.4
+mme,1,0.4
+model monitoring,1,0.4
+moex,1,0.4
+mongodb,1,0.4
+ms excel,1,0.4
+ms powerpoint,1,0.4
+ms sql server analysis services,1,0.4
+ms visio,1,0.4
+multi-agent,1,0.4
+multithreading,1,0.4
+ner,1,0.4
+nest.js,1,0.4
+nextflow,1,0.4
+nginx,1,0.4
+nlp-модели — embedding,1,0.4
+node.js,1,0.4
+olap,1,0.4
+on-prem,1,0.4
+opencv,1,0.4
+openlineage,1,0.4
+openshift,1,0.4
+orc,1,0.4
+parallel programming,1,0.4
+pd models,1,0.4
+performance optimization,1,0.4
+php,1,0.4
+pipeline,1,0.4
+postgis,1,0.4
+pricing,1,0.4
+proxmox,1,0.4
+qdrant,1,0.4
+rdkit,1,0.4
+real-time,1,0.4
+reinforcement learning,1,0.4
+risk management,1,0.4
+roadmap,1,0.4
+roi,1,0.4
+rtp,1,0.4
+s3-like,1,0.4
+saas,1,0.4
+sap bw,1,0.4
+sast/dast,1,0.4
+scala,1,0.4
+scikit-learn,1,0.4
+scipy,1,0.4
+sdf,1,0.4
+shapely,1,0.4
+sip,1,0.4
+source of truth,1,0.4
+spring boot,1,0.4
+sqlalchemy 2.0,1,0.4
+sqoop,1,0.4
+ssas,1,0.4
+stl,1,0.4
+superset,1,0.4
+swot анализ,1,0.4
+syslog,1,0.4
+tableau,1,0.4
+tcp/ip,1,0.4
+tdorp,1,0.4
+team management,1,0.4
+teamleading,1,0.4
+telecom,1,0.4
+transact-sql,1,0.4
+triton,1,0.4
+unit-экономика,1,0.4
+user experience,1,0.4
+vertica,1,0.4
+vlan,1,0.4
+webrtc,1,0.4
+yarn,1,0.4
+алгоритмы и структуры данных,1,0.4
+анализ рисков,1,0.4
+анализ рынка,1,0.4
+аналитические исследования,1,0.4
+английский — a1 — начальный,1,0.4
+английский — a2 — элементарный,1,0.4
+арбитражная торговля,1,0.4
+аудит,1,0.4
+аудиторские проверки,1,0.4
+гост 34,1,0.4
+делопроизводство,1,0.4
+деривативы,1,0.4
+динамическое ценообразование,1,0.4
+документооборот,1,0.4
+закупки,1,0.4
+инвестиции,1,0.4
+информационная безопасность,1,0.4
+информационные технологии,1,0.4
+ит-архитектура,1,0.4
+кредитные договоры,1,0.4
+математическое моделирование,1,0.4
+машинное обучение,1,0.4
+многопоточное программирование,1,0.4
+написание технических заданий,1,0.4
+обработка данных,1,0.4
+оптимизация закупок,1,0.4
+опыт работы с greenplum/postgresql;,1,0.4
+оценка рисков,1,0.4
+планирование запасов,1,0.4
+постановка задач разработчикам,1,0.4
+приоритизация бэклога,1,0.4
+продуктовые метрики,1,0.4
+проектирование,1,0.4
+проектирование витрин данных,1,0.4
+промпт-инжиниринг,1,0.4
+работа с поставщиками,1,0.4
+разработка технических заданий,1,0.4
+риск-менеджмент,1,0.4
+рсубд,1,0.4
+руководитель группы разработки,1,0.4
+русский — c2 — в совершенстве,1,0.4
+сбор требований,1,0.4
+системная интеграция,1,0.4
+событыйная интеграция,1,0.4
+статистический анализ,1,0.4
+стратегическое мышление,1,0.4
+умение проектировать dwh,1,0.4
+управление рисками,1,0.4
+ценные бумаги,1,0.4
+яндекс.метрика,1,0.4

@@ -1,0 +1,100 @@
+﻿skill,df,df_pct
+python,74,28.1
+sql,66,25.1
+postgresql,33,12.5
+apache airflow,30,11.4
+clickhouse,28,10.6
+etl,24,9.1
+dwh,17,6.5
+git,15,5.7
+apache kafka,14,5.3
+spark,14,5.3
+hadoop,12,4.6
+airflow,10,3.8
+big data,10,3.8
+greenplum,10,3.8
+linux,10,3.8
+kubernetes,9,3.4
+llm,9,3.4
+pandas,9,3.4
+apache spark,8,3.0
+ms sql,8,3.0
+английский — b2 — средне-продвинутый,8,3.0
+api,7,2.7
+docker,7,2.7
+grafana,7,2.7
+oracle,7,2.7
+fastapi,6,2.3
+kafka,6,2.3
+pyspark,6,2.3
+английский — b1 — средний,6,2.3
+java,5,1.9
+power bi,5,1.9
+apache hive,4,1.5
+data analysis,4,1.5
+dbt,4,1.5
+machine learning,4,1.5
+mlflow,4,1.5
+mlops,4,1.5
+mysql,4,1.5
+анализ данных,4,1.5
+английский язык,4,1.5
+apache nifi,3,1.1
+bash,3,1.1
+ci/cd,3,1.1
+gitlab ci,3,1.1
+jenkins,3,1.1
+nifi,3,1.1
+nlp,3,1.1
+numpy,3,1.1
+project management,3,1.1
+prometheus,3,1.1
+pytorch,3,1.1
+rabbitmq,3,1.1
+rag,3,1.1
+redis,3,1.1
+аналитическое мышление,3,1.1
+английский — c1 — продвинутый,3,1.1
+визуализация данных,3,1.1
+математическая статистика,3,1.1
+работа с базами данных,3,1.1
+работа с большим объемом информации,3,1.1
+системный анализ,3,1.1
+субд,3,1.1
+apache superset,2,0.8
+clearml,2,0.8
+dagster,2,0.8
+data lake,2,0.8
+data vault 2.0,2,0.8
+datahub,2,0.8
+django framework,2,0.8
+gitlab,2,0.8
+golang,2,0.8
+groovy,2,0.8
+hdfs,2,0.8
+helm,2,0.8
+informatica,2,0.8
+jira,2,0.8
+json,2,0.8
+langchain,2,0.8
+ms sql server,2,0.8
+nosql,2,0.8
+parquet,2,0.8
+product management,2,0.8
+rest api,2,0.8
+s3,2,0.8
+sas,2,0.8
+talend,2,0.8
+tensorflow,2,0.8
+terraform,2,0.8
+ux,2,0.8
+voip,2,0.8
+xml,2,0.8
+yandex cloud,2,0.8
+zabbix,2,0.8
+анализ требований,2,0.8
+базы данных,2,0.8
+извлечение данных,2,0.8
+прогнозирование,2,0.8
+управление командой,2,0.8
+управленческие навыки,2,0.8
