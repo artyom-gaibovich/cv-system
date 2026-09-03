@@ -58,7 +58,7 @@ make resume-md       JSON=output/resumes/Version20260902125857_resume_ivan-petro
 make resume          JSON=output/resumes/Version20260902125857_resume_ivan-petrov.json
 ```
 
-Без `-o` рендер пишет Markdown рядом со входным JSON с тем же именем и расширением `.md`.
+Цель `make resume-md` кладёт Markdown в отдельный каталог `output/md/` — данные (`output/resumes/`) и представления не смешиваются. При прямом запуске `render_md.py` без `-o` результат пишется рядом со входным JSON (общий контракт инструмента); маршрутизацию в `output/md/` задаёт `make`.
 
 Коды возврата `validate.py`: `0` — ошибок нет, `1` — есть ошибки, `2` — файл не читается или не JSON.
 
@@ -72,7 +72,7 @@ make resume          JSON=output/resumes/Version20260902125857_resume_ivan-petro
 Version{YYYYMMDDHHMMSS}_resume_{slug}.json
 ```
 
-Где `slug` — латиница-kebab по ФИО (например, `ivan-petrov`). Каталог `output/` исключён из репозитория ([`.gitignore`](../../.gitignore)) как содержащий персональные данные — по аналогии с `interviews/`.
+Где `slug` — латиница-kebab по ФИО (например, `ivan-petrov`). Собранный Markdown хранится отдельно — в `output/md/` с тем же именем и расширением `.md`. Весь каталог `output/` исключён из репозитория ([`.gitignore`](../../.gitignore)) как содержащий персональные данные — по аналогии с `interviews/`.
 
 ---
 
@@ -87,3 +87,4 @@ Version{YYYYMMDDHHMMSS}_resume_{slug}.json
 | Версия | Дата | Задача | Агент | Модель | Описание изменений |
 |--------|------|--------|-------|--------|--------------------|
 | 1.0.0 | 2026-09-03 | Запрос пользователя: скилл и команда для разбора резюме в структуру данных | Claude Code | Claude Opus 4.8 | Начальное создание: `schema.json` (каноническая JSON-структура), `validate.py` (структурная валидация), `render_md.py` (рендер Markdown), цели `make resume*` |
+| 1.0.1 | 2026-09-03 | Запрос пользователя: Markdown хранить отдельно от JSON | Claude Code | Claude Opus 4.8 | Цель `make resume-md` кладёт Markdown в отдельный каталог `output/md/` вместо каталога с JSON — данные и представления не смешиваются |
