@@ -1,0 +1,38 @@
+{
+  "title": "План адаптации (Plan.json) — из чего состоит",
+  "theme": "dark",
+  "root": "План адаптации (Plan.json)",
+  "branches": [
+    {"title": "Канал 1 — навыки", "items": [
+      "channel1_skills",
+      "Только covered-навыки из skills.csv",
+      "Кэп ≈30, порядок по df_pct",
+      "Приёмники: skills.professional, target_keywords"
+    ]},
+    {"title": "Канал 2 — стек и формулировки", "items": [
+      "channel2_terms",
+      "Привязка к проекту, где термин подтверждён",
+      "Приёмники: experience.technologies",
+      "Переформулировка achievements, about.summary"
+    ]},
+    {"title": "Покрытие", "items": [
+      "coverage (взвешенно по df_pct)",
+      "Список covered-ключей",
+      "Число covered"
+    ]},
+    {"title": "Gap", "items": [
+      "gap-ключи: востребованы, не подтверждены опытом",
+      "В резюме не инжектируются",
+      "Показываются соискателю"
+    ]},
+    {"title": "Профиль сборки", "items": [
+      "monster / techie / balance",
+      "Влияет на кэп и строгость CR"
+    ]},
+    {"title": "Источники плана", "items": [
+      "Базовое резюме (evidence)",
+      "Комплект артефактов ниши",
+      "Целевая позиция / площадка"
+    ]}
+  ]
+}

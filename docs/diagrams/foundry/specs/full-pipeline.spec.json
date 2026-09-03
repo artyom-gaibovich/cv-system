@@ -1,0 +1,90 @@
+{
+  "pid": "FND-PIPE",
+  "name": "Сквозной процесс: от вакансий hh.ru до нишевого резюме (Prospector + Foundry)",
+  "documentation": "Полный конвейер: Prospector собирает и анализирует вакансии hh.ru (collect → filter → extract → частотка), Foundry разбирает базовое резюме, строит план адаптации по evidence, насыщает резюме частотными ключами в пределах подтверждённого опыта, прогоняет правила правдоподобия и публикует новую версию под площадку.",
+  "participant": "Экосистема целевого резюме",
+  "lanes": [
+    "Соискатель / Ревьюер",
+    "Prospector (аналитика вакансий)",
+    "Foundry — разбор и план",
+    "Foundry — сборка и правдоподобие",
+    "Площадка (hh.ru)"
+  ],
+  "nodes": [
+    {"id": "start",      "kind": "start",   "name": "Задаёт нишу и поисковый запрос", "lane": 0},
+
+    {"id": "a_collect",  "kind": "task",    "name": "Скрапит вакансии hh.ru (Playwright) → vacancies (upsert)", "lane": 1},
+    {"id": "a_filter",   "kind": "task",    "name": "LLM-фильтр релевантности → keep/reject + reason", "lane": 1},
+    {"id": "a_hrev1",    "kind": "task",    "name": "Ревьюит вердикты фильтра (human_verdict)", "lane": 0},
+    {"id": "g_f",        "kind": "gateway", "name": "Правки критерия нужны?", "lane": 0},
+    {"id": "a_reprompt", "kind": "task",    "name": "Меняет промпт-критерий фильтра", "lane": 0, "row": "rework"},
+    {"id": "a_extract",  "kind": "task",    "name": "LLM-извлечение → responsibilities / requirements / nice_to_have", "lane": 1},
+    {"id": "a_hrev2",    "kind": "task",    "name": "Ревьюит разбор вакансий", "lane": 0},
+    {"id": "g_e",        "kind": "gateway", "name": "Разбор корректен?", "lane": 0},
+    {"id": "a_reprompt2","kind": "task",    "name": "Правит промпт извлечения", "lane": 0, "row": "rework"},
+    {"id": "a_freq",     "kind": "task",    "name": "Частотный анализ → CSV skills/req/resp/nice (df · df_pct · tf)", "lane": 1},
+
+    {"id": "b_input",    "kind": "task",    "name": "Подаёт базовое резюме (txt / pdf / docx / текст)", "lane": 0},
+    {"id": "b_parse",    "kind": "task",    "name": "resume-structure: разбор в каноническую JSON (schema.json)", "lane": 2},
+    {"id": "b_valid",    "kind": "task",    "name": "Структурная валидация + семантические проверки (роль, периоды)", "lane": 2},
+    {"id": "g_v",        "kind": "gateway", "name": "Резюме валидно, роль соответствует?", "lane": 2},
+    {"id": "b_fix",      "kind": "task",    "name": "Уточняет периоды / роль, правит исходник", "lane": 0, "row": "rework"},
+
+    {"id": "b_plan",     "kind": "task",    "name": "adapt-plan: словарь спроса, covered/gap по evidence, отбор под кэп → Plan.json", "lane": 2},
+    {"id": "g_cov",      "kind": "gateway", "name": "Покрытие ниши достаточно?", "lane": 2},
+    {"id": "c_widen",    "kind": "task",    "name": "Расширяет нишу / меняет профиль сборки", "lane": 0, "row": "rework"},
+
+    {"id": "c_ch1",      "kind": "task",    "name": "Канал 1: covered-навыки → skills.professional / target_keywords (кэп ≈30, по df_pct)", "lane": 3},
+    {"id": "c_ch2",      "kind": "task",    "name": "Канал 2: covered-термины → experience.technologies (где подтверждён)", "lane": 3},
+    {"id": "c_reform",   "kind": "task",    "name": "Переформулирует achievements / summary: что сделал → как именно → результат", "lane": 3},
+    {"id": "c_evgate",   "kind": "task",    "name": "Evidence-гейт: неподтверждённый ключ не инжектируется; gap только показывается", "lane": 3},
+    {"id": "c_cred",     "kind": "task",    "name": "Правила правдоподобия CR-002..CR-012 по профилю (monster / techie / balance)", "lane": 3},
+    {"id": "c_save",     "kind": "task",    "name": "Сохраняет новую версию output/resumes + валидация", "lane": 3},
+
+    {"id": "e_rev",      "kind": "task",    "name": "Ревьюит покрытие, gap-ключи, переформулировки", "lane": 0},
+    {"id": "g_ok",       "kind": "gateway", "name": "Принять?", "lane": 0},
+    {"id": "e_fix",      "kind": "task",    "name": "Вносит правки", "lane": 0, "row": "rework"},
+    {"id": "e_export",   "kind": "task",    "name": "Экспорт резюме в формате площадки hh.ru", "lane": 4},
+    {"id": "end",        "kind": "end",     "name": "Нишевое целевое резюме опубликовано", "lane": 4}
+  ],
+  "edges": [
+    {"source": "start",      "target": "a_collect"},
+    {"source": "a_collect",  "target": "a_filter"},
+    {"source": "a_filter",   "target": "a_hrev1"},
+    {"source": "a_hrev1",    "target": "g_f"},
+    {"source": "g_f",        "target": "a_reprompt", "name": "да"},
+    {"source": "a_reprompt", "target": "a_filter", "back": true},
+    {"source": "g_f",        "target": "a_extract", "name": "нет"},
+    {"source": "a_extract",  "target": "a_hrev2"},
+    {"source": "a_hrev2",    "target": "g_e"},
+    {"source": "g_e",        "target": "a_reprompt2", "name": "нет"},
+    {"source": "a_reprompt2","target": "a_extract", "back": true},
+    {"source": "g_e",        "target": "a_freq", "name": "да"},
+    {"source": "a_freq",     "target": "b_input"},
+
+    {"source": "b_input",    "target": "b_parse"},
+    {"source": "b_parse",    "target": "b_valid"},
+    {"source": "b_valid",    "target": "g_v"},
+    {"source": "g_v",        "target": "b_fix", "name": "нет"},
+    {"source": "b_fix",      "target": "b_parse", "back": true},
+    {"source": "g_v",        "target": "b_plan", "name": "да"},
+
+    {"source": "b_plan",     "target": "g_cov"},
+    {"source": "g_cov",      "target": "c_widen", "name": "нет"},
+    {"source": "c_widen",    "target": "b_plan", "back": true},
+    {"source": "g_cov",      "target": "c_ch1", "name": "да"},
+
+    {"source": "c_ch1",      "target": "c_ch2"},
+    {"source": "c_ch2",      "target": "c_reform"},
+    {"source": "c_reform",   "target": "c_evgate"},
+    {"source": "c_evgate",   "target": "c_cred"},
+    {"source": "c_cred",     "target": "c_save"},
+    {"source": "c_save",     "target": "e_rev"},
+
+    {"source": "e_rev",      "target": "g_ok"},
+    {"source": "g_ok",       "target": "e_fix", "name": "нет"},
+    {"source": "e_fix",      "target": "c_reform", "back": true},
+    {"source": "g_ok",       "target": "e_export", "name": "да"},
+    {"source": "e_export",   "target": "end"}
+  ]
+}

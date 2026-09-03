@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Движок нишевой адаптации резюме: строит план адаптации из артефактов частотного
+анализа ниши (Prospector) и базового резюме.
+
+Детерминированное ядро UC-001 (docs/use-cases/uc-001): реализует
+  SS-002 — словарь спроса ниши (нормализация, шумофильтр, синонимы, ранжирование df_pct),
+  SS-003 — разделение covered/gap по evidence из базового резюме,
+  SS-004 — список навыков из covered skills под кэп.
+Формулировки (SS-005) — задача навыка/LLM поверх этого плана; здесь только детерминированный отбор.
+
+Чистый Python 3, без внешних зависимостей.
+
+Пример:
+    python3 tools/adapt/plan.py \
+        --resume output/resumes/Version..._resume_slug.json \
+        --artifacts-dir /path/to/word-frequency --prefix 20260829181056_golang \
+        --profile balance --cap 30
+или с явными путями:
+    python3 tools/adapt/plan.py --resume <json> \
+        --skills <skills.csv> --requirements <words.csv> \
+        --responsibilities <words.csv> --nice-to-have <words.csv>
+"""
+
+import argparse
+import csv
+import json
+import os
+import re
+import sys
+from datetime import datetime, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+LEXICON_PATH = os.path.join(HERE, "lexicon.json")
+
+TOKEN_RE = re.compile(r"[a-zа-яё0-9+#/.]+", re.IGNORECASE)
+
+# Языковые уровни владения языком — не ключевые навыки для автофильтров.
+LANG_RE = re.compile(r"(английск|немецк|француз|китайск|\b[abc][12]\b|родной|продвинут)", re.IGNORECASE)
+
+PROFILES = {"monster", "techie", "balance"}
+
+
+def normalize(text):
+    return (text or "").strip().lower()
+
+
+def tokenize(text):
+    return [t for t in TOKEN_RE.findall(normalize(text)) if t]
+
+
+def load_lexicon(path=LEXICON_PATH):
+    with open(path, encoding="utf-8") as fh:
+        lex = json.load(fh)
+    return (
+        set(normalize(w) for w in lex.get("stopwords", [])),
+        {normalize(k): normalize(v) for k, v in lex.get("synonyms", {}).items()},
+        set(normalize(w) for w in lex.get("whitelist_extra", [])),
+    )
+
+
+def canonicalize(term, synonyms):
+    t = normalize(term)
+    return synonyms.get(t, t)
+
+
+def read_csv_rows(path):
+    """Читает CSV с BOM и заголовком; возвращает список dict со строковыми значениями."""
+    with open(path, encoding="utf-8-sig", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def parse_float(value):
+    try:
+        return float(str(value).replace(",", "."))
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def load_skills(path, synonyms, stopwords):
+    """skills.csv: skill, df, df_pct. Дедуп по канону (max df_pct).
+    Отсекает стоп-слова, языковые уровни и записи, целиком состоящие из стоп-слов."""
+    best = {}
+    for row in read_csv_rows(path):
+        name = normalize(row.get("skill") or row.get("word"))
+        if not name or name in stopwords or LANG_RE.search(name):
+            continue
+        toks = tokenize(name)
+        if toks and all(t in stopwords for t in toks):
+            continue
+        canon = canonicalize(name, synonyms)
+        pct = parse_float(row.get("df_pct"))
+        if canon not in best or pct > best[canon]["df_pct"]:
+            best[canon] = {"term": canon, "df_pct": pct, "raw": name}
+    return sorted(best.values(), key=lambda r: r["df_pct"], reverse=True)
+
+
+def load_words(path, synonyms, stopwords, whitelist):
+    """words.csv (requirements/responsibilities/nice_to_have): word, df, df_pct, tf, tf_per_doc.
+    Оставляет только термины из whitelist (не стоп-слова). Дедуп по канону (max df_pct)."""
+    best = {}
+    for row in read_csv_rows(path):
+        word = normalize(row.get("word") or row.get("skill"))
+        if not word or word in stopwords:
+            continue
+        canon = canonicalize(word, synonyms)
+        # Пропускаем только термины из белого списка (skills-токены ∪ доменный словарь).
+        if canon not in whitelist and word not in whitelist:
+            continue
+        pct = parse_float(row.get("df_pct"))
+        if canon not in best or pct > best[canon]["df_pct"]:
+            best[canon] = {"term": canon, "df_pct": pct, "raw": word}
+    return sorted(best.values(), key=lambda r: r["df_pct"], reverse=True)
+
+
+def build_whitelist(skills, whitelist_extra):
+    """Whitelist токенов канала 2 = токены всех имён навыков ∪ доменный словарь."""
+    tokens = set(whitelist_extra)
+    for s in skills:
+        tokens.update(tokenize(s["term"]))
+        tokens.update(tokenize(s["raw"]))
+    return tokens
+
+
+def resume_evidence(resume):
+    """Собирает текст-подтверждение и множество токенов из базового резюме."""
+    chunks = []
+    skills = resume.get("skills") or {}
+    chunks.extend(skills.get("professional") or [])
+    chunks.extend(skills.get("target_keywords") or [])
+    for exp in resume.get("experience") or []:
+        chunks.extend(exp.get("technologies") or [])
+        chunks.extend(exp.get("achievements") or [])
+        if exp.get("project"):
+            chunks.append(exp["project"])
+        if exp.get("position"):
+            chunks.append(exp["position"])
+    about = resume.get("about") or {}
+    for key in ("summary", "motivation"):
+        if about.get(key):
+            chunks.append(about[key])
+    text = normalize(" ; ".join(str(c) for c in chunks))
+    return text, set(tokenize(text))
+
+
+def is_covered(term, evidence_text, evidence_tokens):
+    toks = tokenize(term)
+    if not toks:
+        return False
+    if len(toks) == 1:
+        return toks[0] in evidence_tokens
+    # Многословный термин: точное вхождение фразы либо покрытие всех токенов.
+    if term in evidence_text:
+        return True
+    return all(t in evidence_tokens for t in toks)
+
+
+def split_covered(items, evidence_text, evidence_tokens):
+    covered, gap = [], []
+    for it in items:
+        rec = dict(it, covered=is_covered(it["term"], evidence_text, evidence_tokens))
+        (covered if rec["covered"] else gap).append(rec)
+    return covered, gap
+
+
+def weighted_coverage(covered, gap):
+    total = sum(x["df_pct"] for x in covered) + sum(x["df_pct"] for x in gap)
+    if total <= 0:
+        return 0.0
+    return round(100.0 * sum(x["df_pct"] for x in covered) / total, 1)
+
+
+def cap_for_profile(profile, cap):
+    if profile == "techie":
+        return min(cap, 20)
+    return cap  # monster, balance — полный кэп
+
+
+def resolve_artifacts(args):
+    """Возвращает пути к четырём CSV: явные флаги приоритетнее artifacts-dir + prefix."""
+    if args.skills and args.requirements and args.responsibilities and args.nice_to_have:
+        return args.skills, args.requirements, args.responsibilities, args.nice_to_have
+    if args.artifacts_dir and args.prefix:
+        d, p = args.artifacts_dir, args.prefix
+        return (
+            os.path.join(d, f"{p}_skills", "skills.csv"),
+            os.path.join(d, f"{p}_requirements", "words.csv"),
+            os.path.join(d, f"{p}_responsibilities", "words.csv"),
+            os.path.join(d, f"{p}_nice_to_have", "words.csv"),
+        )
+    sys.exit("Ошибка: задайте либо --artifacts-dir + --prefix, либо все четыре пути "
+             "(--skills/--requirements/--responsibilities/--nice-to-have).")
+
+
+def build_plan(args):
+    stopwords, synonyms, whitelist_extra = load_lexicon()
+
+    with open(args.resume, encoding="utf-8") as fh:
+        resume = json.load(fh)
+
+    skills_path, req_path, resp_path, nth_path = resolve_artifacts(args)
+    for path in (skills_path, req_path, resp_path, nth_path):
+        if not os.path.exists(path):
+            sys.exit(f"Ошибка: артефакт не найден: {path}")
+
+    skills = load_skills(skills_path, synonyms, stopwords)
+    whitelist = build_whitelist(skills, whitelist_extra)
+
+    requirements = load_words(req_path, synonyms, stopwords, whitelist)
+    responsibilities = load_words(resp_path, synonyms, stopwords, whitelist)
+    nice_to_have = load_words(nth_path, synonyms, stopwords, whitelist)
+
+    evidence_text, evidence_tokens = resume_evidence(resume)
+
+    # SS-003: covered/gap по каждому каналу.
+    skills_cov, skills_gap = split_covered(skills, evidence_text, evidence_tokens)
+    req_cov, req_gap = split_covered(requirements, evidence_text, evidence_tokens)
+    resp_cov, resp_gap = split_covered(responsibilities, evidence_text, evidence_tokens)
+    nth_cov, nth_gap = split_covered(nice_to_have, evidence_text, evidence_tokens)
+
+    # SS-004: список навыков из covered skills под кэп по df_pct.
+    cap = cap_for_profile(args.profile, args.cap)
+    channel1 = skills_cov[:cap]
+
+    # Канал 2: covered-термины для стека проектов и формулировок (объединяем, дедуп по term).
+    seen = set(s["term"] for s in channel1)
+    channel2 = []
+    for bucket, source in ((req_cov, "requirements"),
+                           (resp_cov, "responsibilities"),
+                           (nth_cov, "nice_to_have")):
+        for it in bucket:
+            if it["term"] in seen:
+                continue
+            seen.add(it["term"])
+            channel2.append(dict(it, source=source))
+    channel2.sort(key=lambda r: r["df_pct"], reverse=True)
+
+    # gap для показа соискателю (US-003): объединяем по всем каналам, дедуп по term.
+    gap_seen, gap = set(), []
+    for bucket, source in ((skills_gap, "skills"), (req_gap, "requirements"),
+                           (resp_gap, "responsibilities"), (nth_gap, "nice_to_have")):
+        for it in bucket:
+            if it["term"] in gap_seen:
+                continue
+            gap_seen.add(it["term"])
+            gap.append({"term": it["term"], "df_pct": it["df_pct"], "source": source})
+    gap.sort(key=lambda r: r["df_pct"], reverse=True)
+
+    return {
+        "meta": {
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "profile": args.profile,
+            "cap": cap,
+            "resume": os.path.abspath(args.resume),
+            "target_role": args.target_role or (resume.get("meta") or {}).get("target_role"),
+            "artifacts": {
+                "skills": os.path.abspath(skills_path),
+                "requirements": os.path.abspath(req_path),
+                "responsibilities": os.path.abspath(resp_path),
+                "nice_to_have": os.path.abspath(nth_path),
+            },
+        },
+        "coverage": {
+            "skills_pct_weighted": weighted_coverage(skills_cov, skills_gap),
+            "skills_covered": len(skills_cov),
+            "skills_gap": len(skills_gap),
+            "channel2_covered": len(channel2),
+            "gap_total": len(gap),
+        },
+        "channel1_skills": channel1,
+        "channel2_terms": channel2,
+        "gap": gap,
+    }
+
+
+def default_out_path(resume_path):
+    slug = os.path.splitext(os.path.basename(resume_path))[0]
+    ts = datetime.now().strftime("%Y%m%d%H%M%S")
+    return os.path.join("output", "adapt", f"Plan{ts}_{slug}.json")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="План нишевой адаптации резюме (UC-001).")
+    ap.add_argument("--resume", required=True, help="Путь к базовому резюме (каноническая JSON-структура).")
+    ap.add_argument("--artifacts-dir", help="Каталог артефактов частотки Prospector.")
+    ap.add_argument("--prefix", help="Префикс комплекта артефактов, напр. 20260829181056_golang.")
+    ap.add_argument("--skills", help="Путь к skills.csv (если без --artifacts-dir).")
+    ap.add_argument("--requirements", help="Путь к requirements/words.csv.")
+    ap.add_argument("--responsibilities", help="Путь к responsibilities/words.csv.")
+    ap.add_argument("--nice-to-have", dest="nice_to_have", help="Путь к nice_to_have/words.csv.")
+    ap.add_argument("--profile", choices=sorted(PROFILES), default="balance",
+                    help="Профиль сборки: monster | techie | balance (по умолчанию balance).")
+    ap.add_argument("--cap", type=int, default=30, help="Кэп списка навыков (по умолчанию 30).")
+    ap.add_argument("--target-role", help="Целевая роль адаптации (иначе из meta.target_role резюме).")
+    ap.add_argument("-o", "--output", help="Куда сохранить план (по умолчанию output/adapt/Plan...json).")
+    args = ap.parse_args(argv)
+
+    plan = build_plan(args)
+
+    out = args.output or default_out_path(args.resume)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(plan, fh, ensure_ascii=False, indent=2)
+
+    cov = plan["coverage"]
+    print(f"План адаптации сохранён: {out}")
+    print(f"Профиль: {plan['meta']['profile']}, кэп навыков: {plan['meta']['cap']}")
+    print(f"Покрытие навыков ниши (взвешенно по df_pct): {cov['skills_pct_weighted']}%")
+    print(f"Навыков covered: {cov['skills_covered']} | в списке (канал 1): {len(plan['channel1_skills'])}")
+    print(f"Терминов канала 2 (covered): {cov['channel2_covered']}")
+    print(f"gap-ключей к показу: {cov['gap_total']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
