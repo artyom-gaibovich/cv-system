@@ -3,6 +3,10 @@
 .DS_Store
 .idea/
 
+# Python bytecode
+__pycache__/
+*.pyc
+
 # Env
 .env
 
