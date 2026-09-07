@@ -25,8 +25,9 @@
 1. **Разбор** (`/resume-parse`) — из произвольного текста резюме получить каноническую JSON-структуру.
 2. **Валидация** (`/resume-review`) — проверить резюме на техническую глубину и правдоподобие,
    получить **гейт**: стоит ли вообще адаптировать.
-3. **Адаптация** (`/resume-adapt`) — насытить резюме частотными навыками и требованиями ниши
-   строго в пределах подтверждённого опыта и сохранить новую версию.
+3. **Адаптация** — насытить резюме требованиями и навыками и сохранить новую версию. Два режима:
+   - нишевый (`/resume-adapt`) — под агрегированный спрос ниши (частотка Prospector), строго в пределах подтверждённого опыта;
+   - точечный (`/resume-adapt-point`) — под одну конкретную вакансию из CSV; ось политики достоверности (честный/добор/максимальный) задаёт, оставаться ли в пределах опыта или приукрасить резюме.
 
 Логика каждой команды вынесена в одноимённый навык; тяжёлые вычисления делает чистый Python-движок
 без внешних зависимостей (`tools/resume/`, `tools/review/`, `tools/adapt/`), доступный через `make`.
@@ -54,7 +55,8 @@
 | Каталог | Назначение |
 |---------|------------|
 | `sources/resumes/` | Исходные тексты резюме (`txt`, `md`, `pdf`, `docx`, `html`) |
-| `sources/prospector-artifacts/word-frequency/` | Комплекты частотного анализа ниши от Prospector |
+| `sources/prospector-artifacts/word-frequency/` | Комплекты частотного анализа ниши от Prospector (нишевый режим) |
+| `sources/prospector-artifacts/exports/` | CSV-экспорты вакансий от Prospector (точечный режим — одна вакансия на файл) |
 | `output/resumes/` | Резюме в канонической JSON-структуре (`Version..._resume_<slug>.json`) |
 | `output/review/` | Отчёты валидации (`Review..._....json` и `.md`) |
 | `output/adapt/` | Планы адаптации (`Plan..._....json`) |
@@ -154,6 +156,7 @@
 | `make review JSON=<файл.json>` | Отчёт валидации глубины и гейт адаптации |
 | `make review-md REPORT=<отчёт.json>` | Компиляция отчёта валидации в Markdown |
 | `make adapt-plan RESUME=<json> ARTIFACTS=<dir> PREFIX=<ts_ниша> [PROFILE=] [CAP=]` | План нишевой адаптации |
+| `make adapt-plan-point RESUME=<json> VACANCY=<csv> [PROFILE=] [FIDELITY=] [CAP=]` | План точечной адаптации под одну вакансию |
 | `make rules-md` | Компиляция JSON-реестра правил в Markdown |
 
 Пример полного прохода вручную:
@@ -165,9 +168,17 @@ make adapt-plan RESUME=output/resumes/Version20260903055606_resume_grishaev-niki
   ARTIFACTS=sources/prospector-artifacts/word-frequency PREFIX=20260829181056_golang PROFILE=balance
 ```
 
-> **Примечание:** slash-команды `/resume-parse`, `/resume-review`, `/resume-adapt` — рекомендуемый путь:
-> они оборачивают эти цели, выполняют семантические проверки навыка и ведут диалог. Цели `make` полезны
-> для отладки и запуска отдельных шагов.
+Пример точечной адаптации под одну вакансию:
+
+```bash
+make review           JSON=output/resumes/Version20260903055606_resume_grishaev-nikita.json
+make adapt-plan-point RESUME=output/resumes/Version20260903055606_resume_grishaev-nikita.json \
+  VACANCY=sources/prospector-artifacts/exports/20260905150413.csv PROFILE=balance FIDELITY=honest
+```
+
+> **Примечание:** slash-команды `/resume-parse`, `/resume-review`, `/resume-adapt`, `/resume-adapt-point` —
+> рекомендуемый путь: они оборачивают эти цели, выполняют семантические проверки навыка и ведут диалог.
+> Цели `make` полезны для отладки и запуска отдельных шагов.
 
 ---
 
@@ -176,3 +187,4 @@ make adapt-plan RESUME=output/resumes/Version20260903055606_resume_grishaev-niki
 | Версия | Дата | Задача | Агент | Модель | Описание изменений |
 |--------|------|--------|-------|--------|--------------------|
 | 1.0.0 | 2026-09-04 | Запрос пользователя: создать README с инструкцией по работе с системой | Claude Code | Claude Opus 4.8 | Начальное создание: описание потока из трёх шагов (`/resume-parse`, `/resume-review`, `/resume-adapt`), раскладка каталогов `sources/` и `output/`, комплект артефактов ниши Prospector, таблица вспомогательных целей `make` |
+| 1.1.0 | 2026-09-06 | CV-008: реализация точечного режима адаптации | Claude Code | Claude Opus 4.8 | Добавлен точечный режим адаптации (`/resume-adapt-point`, UC-002): шаг адаптации описан как два режима (нишевый и точечный), добавлены каталог `sources/prospector-artifacts/exports/`, цель `make adapt-plan-point` и пример точечного прохода; в примечание добавлена команда `/resume-adapt-point` |

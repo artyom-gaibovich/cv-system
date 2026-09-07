@@ -1,0 +1,9 @@
+﻿vacancy_id,title,url,employer,experience,search_query,key_skills,responsibilities,requirements,nice_to_have
+120687303,Golang-разработчик в команду Platform Manager,https://chita.hh.ru/vacancy/120687303?query=golang+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&hhtmFrom=vacancy_search_list,2ГИС.RnD,between3And6,golang разработчик,"Golang, PostgreSQL, Apache Kafka, Kubernetes","Развивать 2GIS Platform Manager — сервис управления доступами, лицензиями и оплатами
+Участвовать в архитектурных решениях и сложных кросс-функциональных задачах
+Интегрироваться со смежными сервисами
+Работать с аутентификацией через OIDC SSO, админкой интегратора, сервисом аудита событий для SIEM, управлением сегментами данных","Стек: Golang, PostgreSQL, Kafka/HTTP, Kubernetes
+Опыт разработки бэкендов на Golang от 4-х лет
+Навыки работы с реляционными БД: уверенный SQL и оптимизации
+Опыт работы с Kafka или RabbitMQ
+Понимание, как код собирается, разворачивается, работает в ОС и распределённой инфраструктуре",

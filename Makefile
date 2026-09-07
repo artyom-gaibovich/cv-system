@@ -14,11 +14,13 @@ RULES_DIR := rules
 MD_DIR := output/md
 REVIEW_MD_DIR := output/review
 
-# Параметры нишевой адаптации (make adapt-plan)
+# Параметры адаптации (make adapt-plan / adapt-plan-point)
 PROFILE ?= balance
 CAP ?= 30
+# Политика достоверности точечного режима (make adapt-plan-point)
+FIDELITY ?= honest
 
-.PHONY: resume resume-md resume-validate adapt-plan review review-md rules-md
+.PHONY: resume resume-md resume-validate adapt-plan adapt-plan-point review review-md rules-md
 
 ## resume-md: собрать Markdown из резюме-JSON в output/md/ (путь в JSON=...)
 resume-md:
@@ -42,6 +44,14 @@ adapt-plan:
 	@$(PYTHON) $(ADAPT_DIR)/plan.py --resume "$(RESUME)" \
 		--artifacts-dir "$(ARTIFACTS)" --prefix "$(PREFIX)" \
 		--profile "$(PROFILE)" --cap "$(CAP)"
+
+## adapt-plan-point: план точечной адаптации под одну вакансию (RESUME=<json> VACANCY=<csv> [PROFILE=] [FIDELITY=] [CAP=])
+adapt-plan-point:
+	@test -n "$(RESUME)" || { echo "Укажите RESUME=<файл.json>"; exit 2; }
+	@test -n "$(VACANCY)" || { echo "Укажите VACANCY=<csv одной вакансии Prospector>"; exit 2; }
+	@$(PYTHON) $(ADAPT_DIR)/plan_point.py --resume "$(RESUME)" \
+		--vacancy-csv "$(VACANCY)" \
+		--profile "$(PROFILE)" --fidelity "$(FIDELITY)" --cap "$(CAP)"
 
 ## review: валидация резюме — JSON-отчёт глубины и гейт адаптации (путь в JSON=...)
 review:
