@@ -9,9 +9,11 @@
 PYTHON ?= python3
 RESUME_DIR := tools/resume
 ADAPT_DIR := tools/adapt
+DIFF_DIR := tools/diff
 REVIEW_DIR := tools/review
 RULES_DIR := rules
 MD_DIR := output/md
+DIFF_OUT_DIR := output/diff
 REVIEW_MD_DIR := output/review
 
 # Параметры адаптации (make adapt-plan / adapt-plan-point)
@@ -20,7 +22,7 @@ CAP ?= 30
 # Политика достоверности точечного режима (make adapt-plan-point)
 FIDELITY ?= honest
 
-.PHONY: resume resume-md resume-validate adapt-plan adapt-plan-point review review-md rules-md
+.PHONY: resume resume-md resume-validate adapt-plan adapt-plan-point adapt-diff adapt-diff-md review review-md rules-md
 
 ## resume-md: собрать Markdown из резюме-JSON в output/md/ (путь в JSON=...)
 resume-md:
@@ -52,6 +54,19 @@ adapt-plan-point:
 	@$(PYTHON) $(ADAPT_DIR)/plan_point.py --resume "$(RESUME)" \
 		--vacancy-csv "$(VACANCY)" \
 		--profile "$(PROFILE)" --fidelity "$(FIDELITY)" --cap "$(CAP)"
+
+## adapt-diff: diff-отчёт адаптации «было → стало» (BASE=<json> ADAPTED=<json> [PLAN=<json>])
+adapt-diff:
+	@test -n "$(BASE)" || { echo "Укажите BASE=<базовое резюме.json>"; exit 2; }
+	@test -n "$(ADAPTED)" || { echo "Укажите ADAPTED=<адаптированное резюме.json>"; exit 2; }
+	@$(PYTHON) $(DIFF_DIR)/diff.py --base "$(BASE)" --adapted "$(ADAPTED)" \
+		$(if $(PLAN),--plan "$(PLAN)",)
+
+## adapt-diff-md: компиляция diff-отчёта адаптации в Markdown (путь в REPORT=...)
+adapt-diff-md:
+	@test -n "$(REPORT)" || { echo "Укажите путь: make adapt-diff-md REPORT=<отчёт.json>"; exit 2; }
+	@mkdir -p $(DIFF_OUT_DIR)
+	@$(PYTHON) $(DIFF_DIR)/render_md.py "$(REPORT)" -o "$(DIFF_OUT_DIR)/$$(basename "$(REPORT)" .json).md"
 
 ## review: валидация резюме — JSON-отчёт глубины и гейт адаптации (путь в JSON=...)
 review:
