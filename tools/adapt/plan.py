@@ -130,12 +130,16 @@ def resume_evidence(resume):
     chunks.extend(skills.get("professional") or [])
     chunks.extend(skills.get("target_keywords") or [])
     for exp in resume.get("experience") or []:
-        chunks.extend(exp.get("technologies") or [])
-        chunks.extend(exp.get("achievements") or [])
-        if exp.get("project"):
-            chunks.append(exp["project"])
         if exp.get("position"):
             chunks.append(exp["position"])
+        for proj in exp.get("projects") or []:
+            proj = proj or {}
+            chunks.extend(proj.get("technologies") or [])
+            chunks.extend(proj.get("achievements") or [])
+            if proj.get("name"):
+                chunks.append(proj["name"])
+            if proj.get("description"):
+                chunks.append(proj["description"])
     about = resume.get("about") or {}
     for key in ("summary", "motivation"):
         if about.get(key):

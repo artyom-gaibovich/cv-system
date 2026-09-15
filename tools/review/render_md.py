@@ -76,12 +76,16 @@ def render(report):
     for e in report["sections"]["experience"]:
         lines.append(f"### {e.get('company')} — {e.get('position') or ''}".rstrip(" —"))
         lines.append("")
-        for i, a in enumerate(e["achievements"], 1):
-            v = a.get("llm_verdict") or a["verdict_prelim"]
-            lines.append(f"- [{VERDICT_LABEL.get(v, v)}] {a['quote']}")
-            for f in a.get("findings", []):
-                lines.append(f"    - {f['rule']} ({f['severity']}): {f['note']}")
-        lines.append("")
+        for proj in e.get("projects") or []:
+            if proj.get("name"):
+                lines.append(f"#### Проект: {proj['name']}")
+                lines.append("")
+            for a in proj.get("achievements") or []:
+                v = a.get("llm_verdict") or a["verdict_prelim"]
+                lines.append(f"- [{VERDICT_LABEL.get(v, v)}] {a['quote']}")
+                for f in a.get("findings", []):
+                    lines.append(f"    - {f['rule']} ({f['severity']}): {f['note']}")
+            lines.append("")
 
     if not g["proceed_to_adapt"]:
         qs = fx_questions()

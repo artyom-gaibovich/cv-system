@@ -161,8 +161,16 @@ def jaccard(a, b):
     return len(a & b) / len(a | b) if (a | b) else 0.0
 
 
+def job_stack(exp):
+    """Стек места работы = объединение технологий всех его проектов."""
+    stack = []
+    for proj in exp.get("projects") or []:
+        stack.extend(norm(t) for t in ((proj or {}).get("technologies") or []))
+    return stack
+
+
 def cross_job_similarity(experience):
-    stacks = [[norm(t) for t in (e.get("technologies") or [])] for e in experience]
+    stacks = [job_stack(e) for e in experience]
     stacks = [s for s in stacks if s]
     if len(stacks) < 2:
         return 0.0, []
@@ -204,15 +212,22 @@ def build_report(resume_path):
     total, hollow, thin = 0, 0, 0
     exp_out = []
     for e in experience:
-        ach = [review_achievement(a) for a in (e.get("achievements") or [])]
-        total += len(ach)
-        hollow += sum(1 for a in ach if a["verdict_prelim"] == "low_depth")
-        thin += sum(1 for a in ach if a["verdict_prelim"] == "thin")
+        projects_out = []
+        for proj in e.get("projects") or []:
+            proj = proj or {}
+            ach = [review_achievement(a) for a in (proj.get("achievements") or [])]
+            total += len(ach)
+            hollow += sum(1 for a in ach if a["verdict_prelim"] == "low_depth")
+            thin += sum(1 for a in ach if a["verdict_prelim"] == "thin")
+            projects_out.append({
+                "name": proj.get("name"),
+                "technologies": proj.get("technologies") or [],
+                "achievements": ach,
+            })
         exp_out.append({
             "company": e.get("company"),
             "position": e.get("position"),
-            "technologies": e.get("technologies") or [],
-            "achievements": ach,
+            "projects": projects_out,
         })
 
     sim_avg, sim_pairs = cross_job_similarity(experience)

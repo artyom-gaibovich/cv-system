@@ -145,31 +145,37 @@ def render(report):
         lines.append(head)
         lines.append("")
 
-        tech_added = entry.get("technologies_added") or []
-        tech_removed = entry.get("technologies_removed") or []
-        if tech_added:
-            lines.append("Стек добавлен:")
-            lines.append("")
-            lines.extend(render_keys_added(tech_added))
-            lines.append("")
-        if tech_removed:
-            lines.append("Стек убран:")
-            lines.append("")
-            lines.extend(f"- `{k}`" for k in tech_removed)
-            lines.append("")
+        for project in entry.get("projects") or []:
+            pname = project.get("project")
+            if pname:
+                lines.append(f"#### Проект: {pname}")
+                lines.append("")
 
-        for pair in entry.get("achievements_changed") or []:
-            lines.append("Формулировка переписана:")
-            lines.append("")
-            lines.append(f"- Было: {pair.get('before')}")
-            lines.append(f"- Стало: {pair.get('after')}")
-            lines.append("")
-        for a in entry.get("achievements_added") or []:
-            lines.append(f"- Добавлено достижение: {a}")
-        for r in entry.get("achievements_removed") or []:
-            lines.append(f"- Убрано достижение: {r}")
-        if (entry.get("achievements_added") or entry.get("achievements_removed")):
-            lines.append("")
+            tech_added = project.get("technologies_added") or []
+            tech_removed = project.get("technologies_removed") or []
+            if tech_added:
+                lines.append("Стек добавлен:")
+                lines.append("")
+                lines.extend(render_keys_added(tech_added))
+                lines.append("")
+            if tech_removed:
+                lines.append("Стек убран:")
+                lines.append("")
+                lines.extend(f"- `{k}`" for k in tech_removed)
+                lines.append("")
+
+            for pair in project.get("achievements_changed") or []:
+                lines.append("Формулировка переписана:")
+                lines.append("")
+                lines.append(f"- Было: {pair.get('before')}")
+                lines.append(f"- Стало: {pair.get('after')}")
+                lines.append("")
+            for a in project.get("achievements_added") or []:
+                lines.append(f"- Добавлено достижение: {a}")
+            for r in project.get("achievements_removed") or []:
+                lines.append(f"- Убрано достижение: {r}")
+            if (project.get("achievements_added") or project.get("achievements_removed")):
+                lines.append("")
 
     # О себе
     about = report.get("about") or {}

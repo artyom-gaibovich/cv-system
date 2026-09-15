@@ -96,7 +96,7 @@
 Проверяет резюме на техническую глубину до адаптации и выносит гейт.
 
 ```text
-/resume-review output/resumes/Version20260903055606_resume_grishaev-nikita.json
+/resume-review output/resumes/Version20260907155649_resume_gaibovich-artem-alekseevich.json
 ```
 
 Аргумент — путь к резюме в канонической JSON-структуре (результат шага 1). Если пусто — команда запросит путь.
@@ -118,7 +118,7 @@
 и сохраняет новую версию.
 
 ```text
-/resume-adapt output/resumes/Version20260903055606_resume_grishaev-nikita.json \
+/resume-adapt output/resumes/Version20260907155649_resume_gaibovich-artem-alekseevich.json \
   sources/prospector-artifacts/word-frequency \
   20260829181056_golang \
   balance
@@ -162,17 +162,17 @@
 Пример полного прохода вручную:
 
 ```bash
-make resume-validate JSON=output/resumes/Version20260903055606_resume_grishaev-nikita.json
-make review          JSON=output/resumes/Version20260903055606_resume_grishaev-nikita.json
-make adapt-plan RESUME=output/resumes/Version20260903055606_resume_grishaev-nikita.json \
+make resume-validate JSON=output/resumes/Version20260903033912_resume_gaibovich-artem-alekseevich.json
+make review          JSON=output/resumes/Version20260906173430_resume_gaibovich-artem-alekseevich.json
+make adapt-plan RESUME=output/resumes/Version20260907155649_resume_gaibovich-artem-alekseevich.json \
   ARTIFACTS=sources/prospector-artifacts/word-frequency PREFIX=20260829181056_golang PROFILE=balance
 ```
 
 Пример точечной адаптации под одну вакансию:
 
 ```bash
-make review           JSON=output/resumes/Version20260903055606_resume_grishaev-nikita.json
-make adapt-plan-point RESUME=output/resumes/Version20260903055606_resume_grishaev-nikita.json \
+make review           JSON=output/resumes/Version20260907155649_resume_gaibovich-artem-alekseevich.json
+make adapt-plan-point RESUME=output/resumes/Version20260907155649_resume_gaibovich-artem-alekseevich.json \
   VACANCY=sources/prospector-artifacts/exports/20260905150413.csv PROFILE=balance FIDELITY=honest
 ```
 

@@ -1,0 +1,7 @@
+# Зависимости тула загрузки вакансии hh (tools/vacancy/fetch.py).
+# Ставятся отдельно от ядра резюме (оно — чистый Python без зависимостей):
+#   pip install -r tools/vacancy/requirements.txt
+#   playwright install chromium
+
+# Скрапинг страницы вакансии hh (JS-страница + антибот → нужен реальный браузер).
+playwright>=1.41.0

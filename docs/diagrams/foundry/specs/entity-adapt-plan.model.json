@@ -7,7 +7,7 @@
       "channel1_skills",
       "Только covered-навыки из skills.csv",
       "Кэп ≈30, порядок по df_pct",
-      "Приёмники: skills.professional, target_keywords"
+      "Приёмник: skills.professional (поле навыков площадки)"
     ]},
     {"title": "Канал 2 — стек и формулировки", "items": [
       "channel2_terms",

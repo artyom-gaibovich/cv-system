@@ -147,19 +147,31 @@ def render(data):
             if meta:
                 lines.append(f"*{' · '.join(meta)}*")
                 lines.append("")
-            if is_filled(exp.get("project")):
-                lines.append(exp["project"])
-                lines.append("")
-            achievements = exp.get("achievements") or []
-            if achievements:
-                lines.append("Ключевые достижения:")
-                lines.append("")
-                for item in achievements:
-                    lines.append(f"- {item}")
-                lines.append("")
-            if is_filled(exp.get("technologies")):
-                lines.append(f"Технологии: {', '.join(exp['technologies'])}")
-                lines.append("")
+            projects = exp.get("projects") or []
+            single_unnamed = len(projects) == 1 and not is_filled((projects[0] or {}).get("name"))
+            for project in projects:
+                project = project or {}
+                # Название проекта — подзаголовок; для единственного безымянного проекта
+                # заголовок не выводим, чтобы не плодить пустую иерархию.
+                if is_filled(project.get("name")) and not single_unnamed:
+                    lines.append(f"#### {project['name']}")
+                    lines.append("")
+                if is_filled(project.get("description")):
+                    lines.append(project["description"])
+                    lines.append("")
+                achievements = project.get("achievements") or []
+                if achievements:
+                    lines.append("Ключевые достижения:")
+                    lines.append("")
+                    for item in achievements:
+                        lines.append(f"- {item}")
+                    lines.append("")
+                if is_filled(project.get("technologies")):
+                    lines.append(f"Технологии: {', '.join(project['technologies'])}")
+                    lines.append("")
+                if is_filled(project.get("contractor")):
+                    lines.append(f"*Подрядчик: {project['contractor']}*")
+                    lines.append("")
 
     # Образование
     education = data.get("education") or []
@@ -180,8 +192,8 @@ def render(data):
     skills_lines = []
     if is_filled(skills.get("professional")):
         skills_lines.append(f"- Профессиональные навыки: {', '.join(skills['professional'])}")
-    if is_filled(skills.get("target_keywords")):
-        skills_lines.append(f"- Целевые ключевые слова: {', '.join(skills['target_keywords'])}")
+    # skills.target_keywords в тело резюме не выводится: это поле каналом 1 не заполняется,
+    # ключевики ниши размещает канал 2 в тексте опыта (achievements/summary/technologies).
     languages = skills.get("languages") or []
     lang_items = []
     for lang in languages:

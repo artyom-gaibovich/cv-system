@@ -51,7 +51,7 @@ argument-hint: <путь-к-резюме> <csv-одной-вакансии> [п�
 
 1. **Гейт валидации:** прогони `resume-review` по базовому резюме (`make review JSON=<json>`). Если гейт `fail` — остановись, покажи отчёт и вопросы кандидату, адаптацию не запускай. Продолжай только при `pass`/`weak`.
 2. Построй план точечной адаптации: `make adapt-plan-point RESUME=<json> VACANCY=<csv> PROFILE=<профиль> FIDELITY=<режим>`.
-3. Применяй план к копии резюме: канал 1 (covered `key_skills` → `skills.professional`/`target_keywords` под кэп), канал 2 (covered-термины → `technologies` проектов и переформулировка `achievements`/`summary` под `vacancy_demand.*_phrases`). В `honest`/`augment` факты не меняй; в `overreach` — инжект по `inject`.
+3. Применяй план к копии резюме: канал 1 (covered `key_skills` → `skills.professional` — поле навыков площадки, под кэп; в `target_keywords` не дублировать), канал 2 (covered-термины → `technologies` проектов и переформулировка `achievements`/`summary` под `vacancy_demand.*_phrases`). В `honest`/`augment` факты не меняй; в `overreach` — инжект по `inject`.
 4. Прогони текст через правила правдоподобия (`rules/categories/cr.json` + пак роли) с учётом профиля.
 5. Сохрани новую версию в `output/resumes/`, провалидируй: `make resume-validate JSON=<файл>`.
 6. Покажи покрытие требований вакансии, gap-ключи (и кандидатов на добор / инжектированное) и результат; проведи ревью с пользователем и внеси правки.
@@ -63,3 +63,4 @@ argument-hint: <путь-к-резюме> <csv-одной-вакансии> [п�
 | Версия | Дата | Задача | Агент | Модель | Описание изменений |
 |--------|------|--------|-------|--------|--------------------|
 | 1.0.0 | 2026-09-06 | CV-008: реализация точечного режима адаптации | Claude Code | Claude Opus 4.8 | Начальное создание команды: точка входа `/resume-adapt-point`, делегирование навыку `resume-adapt-point` |
+| 1.1.0 | 2026-09-07 | Запрос пользователя: развести поле навыков hh и ключевики в тексте опыта | Claude Code | Claude Opus 4.8 | Канал 1 в шаге 3 сведён к `skills.professional`; дублирование в `target_keywords` убрано |

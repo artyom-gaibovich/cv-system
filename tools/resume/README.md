@@ -33,7 +33,7 @@
 
 - `personal` — личные данные; обязательно `full_name`.
 - `desired_position` — желаемая должность; поля `work_format`, `commute_time`, `salary` необязательны.
-- `experience` — опыт работы; **обязательный раздел, минимум одна запись**, каждая с `company`, `position`, `period.start`.
+- `experience` — опыт работы; **обязательный раздел, минимум одна запись**, каждая с `company`, `position`, `period.start` и непустым `projects` (минимум один проект). Достижения, стек, описание и подрядчик хранятся внутри `projects[]` (`name`, `description`, `contractor`, `achievements`, `technologies`), а не на уровне компании — несколько проектов одной компании не смешиваются.
 - `education`, `skills`, `about` — необязательные разделы.
 - `meta` — служебные поля: формат источника, момент разбора, `target_role` для проверки соответствия роли содержанию.
 
@@ -88,3 +88,4 @@ Version{YYYYMMDDHHMMSS}_resume_{slug}.json
 |--------|------|--------|-------|--------|--------------------|
 | 1.0.0 | 2026-09-03 | Запрос пользователя: скилл и команда для разбора резюме в структуру данных | Claude Code | Claude Opus 4.8 | Начальное создание: `schema.json` (каноническая JSON-структура), `validate.py` (структурная валидация), `render_md.py` (рендер Markdown), цели `make resume*` |
 | 1.0.1 | 2026-09-03 | Запрос пользователя: Markdown хранить отдельно от JSON | Claude Code | Claude Opus 4.8 | Цель `make resume-md` кладёт Markdown в отдельный каталог `output/md/` вместо каталога с JSON — данные и представления не смешиваются |
+| 2.0.0 | 2026-09-07 | Запрос пользователя: несколько проектов в одной компании не должны смешиваться | Claude Code | Claude Opus 4.8 | `schema.json`: `experience[].project`/`achievements`/`technologies` заменены на вложенный `experience[].projects[]` (минимум один проект) с полями `name`, `description`, `contractor`, `achievements`, `technologies`. `validate.py` требует непустой `projects` и проверяет каждый проект; `render_md.py` рендерит проекты подзаголовками с подрядчиком. Обновлён `ddl/resume.yaml` и описание структуры данных |

@@ -1,0 +1,442 @@
+{
+  "meta": {
+    "resume": "/Users/artyomguybov/GolandProjects/cv-system/output/resumes/Version20260903055606_resume_grishaev-nikita.json",
+    "generated_at": "2026-09-03T19:51:13.655313",
+    "target_role": "Golang-разработчик",
+    "rules": "rules/categories/fx.json + CR-002"
+  },
+  "summary": {
+    "overall_prelim": "fail",
+    "achievements_total": 21,
+    "hollow_achievements": 0,
+    "thin_achievements": 18,
+    "hollow_ratio": 0.0,
+    "low_depth_ratio": 0.86,
+    "cross_job_similarity_avg": 0.73,
+    "cross_job_similarity_pairs": [
+      0.6,
+      0.6,
+      1.0
+    ],
+    "duplicate_skill_groups": [
+      [
+        "apache kafka",
+        "kafka"
+      ],
+      [
+        "api",
+        "http",
+        "rest api"
+      ],
+      [
+        "ci/cd",
+        "devops",
+        "gitlab",
+        "gitlab ci/cd"
+      ],
+      [
+        "elasticsearch",
+        "elk",
+        "grafana",
+        "observability",
+        "prometheus"
+      ],
+      [
+        "postgresql",
+        "sql"
+      ],
+      [
+        "go",
+        "golang"
+      ]
+    ],
+    "overall_final": "fail",
+    "hollow_final": 7,
+    "thin_final": 12,
+    "specific_final": 2,
+    "hollow_ratio_final": 0.33,
+    "low_depth_ratio_final": 0.9
+  },
+  "sections": {
+    "skills_and_stack_findings": [
+      {
+        "rule": "FX-006",
+        "severity": "weak",
+        "note": "Почти одинаковый стек между работами (Jaccard avg=0.73); при разных доменах — красный флаг (FX-010)."
+      },
+      {
+        "rule": "CR-002",
+        "severity": "soft",
+        "note": "Дубли-ключевики в навыках: apache kafka/kafka; api/http/rest api; ci/cd/devops/gitlab/gitlab ci/cd; elasticsearch/elk/grafana/observability/prometheus; postgresql/sql; go/golang"
+      }
+    ],
+    "experience": [
+      {
+        "company": "Uzum",
+        "position": "Golang-разработчик (Go Developer)",
+        "technologies": [
+          "Go",
+          "PostgreSQL",
+          "Redis",
+          "Kafka",
+          "Temporal",
+          "REST API",
+          "gRPC",
+          "Docker",
+          "Kubernetes",
+          "GitLab CI/CD",
+          "Prometheus",
+          "Grafana",
+          "ELK",
+          "Elasticsearch",
+          "pprof"
+        ],
+        "achievements": [
+          {
+            "quote": "Проектирую и развиваю микросервисы в микросервисной архитектуре для обработки заказов, статусов и логики доставки. Для межсервисного взаимодействия использую REST API и gRPC поверх HTTP.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": false,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "thin"
+          },
+          {
+            "quote": "Использую Temporal для многошаговых процессов: обработка заказа, этапы доставки, retry-логика, обработка ошибок и долгие бизнес-сценарии.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": false,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "low_depth"
+          },
+          {
+            "quote": "Настроил обмен событиями через Kafka для синхронизации статусов заказов и доставки между сервисами. Использовал outbox pattern для надёжной отправки событий из PostgreSQL, обработчики делал идемпотентными.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": false,
+              "generic_cliche": true
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "specific"
+          },
+          {
+            "quote": "Оптимизировал работу PostgreSQL и Redis: разбирал медленные SQL-запросы, добавлял и удалял индексы, смотрел планы через EXPLAIN / EXPLAIN ANALYZE, использовал Redis для кэширования частых запросов.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": true,
+              "universal_consequence": false,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "thin"
+          },
+          {
+            "quote": "Выстроил observability: метрики, структурированные логи, мониторинг и алерты через Prometheus, Grafana и ELK (Elasticsearch). Это помогло быстрее находить проблемы в production и dev-окружениях.",
+            "signals": {
+              "specificity": 2,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": true,
+              "generic_cliche": true
+            },
+            "findings": [],
+            "verdict_prelim": "specific",
+            "llm_verdict": "low_depth"
+          },
+          {
+            "quote": "Профилировал сервисы через pprof, искал узкие места по CPU, памяти и запросам к БД. В одном из сервисов удалось снизить потребление памяти на 30% за счёт использования sync.Pool.",
+            "signals": {
+              "specificity": 2,
+              "has_metric": true,
+              "has_methodology": true,
+              "universal_consequence": false,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "specific",
+            "llm_verdict": "specific"
+          },
+          {
+            "quote": "Повысил покрытие ключевых сервисов unit- и интеграционными тестами до 85%.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": true,
+              "has_methodology": false,
+              "universal_consequence": false,
+              "generic_cliche": false
+            },
+            "findings": [
+              {
+                "rule": "FX-008",
+                "severity": "weak",
+                "note": "Метрика-улучшение без методики измерения (workload/baseline/инструмент)."
+              }
+            ],
+            "verdict_prelim": "thin",
+            "llm_verdict": "thin"
+          },
+          {
+            "quote": "Настраивал CI/CD (GitLab CI/CD) для новых сервисов на основе шаблонов от DevOps-команды.",
+            "signals": {
+              "specificity": 2,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": false,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "specific",
+            "llm_verdict": "thin"
+          }
+        ]
+      },
+      {
+        "company": "СТС Медиа",
+        "position": "Golang-разработчик (Go Developer)",
+        "technologies": [
+          "Go",
+          "PostgreSQL",
+          "Redis",
+          "Kafka",
+          "Docker",
+          "Kubernetes",
+          "GitLab CI/CD",
+          "Prometheus",
+          "Grafana"
+        ],
+        "achievements": [
+          {
+            "quote": "Разрабатывал backend-сервисы на Go для внутренних редакторских систем и публичных контентных платформ.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": false,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "thin"
+          },
+          {
+            "quote": "Дорабатывал микросервисы для управления контентом, балансировки нагрузки и процессов транскодинга. Это упростило сопровождение контентных пайплайнов и снизило количество ручных операций.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": true,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "low_depth"
+          },
+          {
+            "quote": "Оптимизировал работу сервисов с PostgreSQL и Redis: улучшал SQL-запросы, добавлял кэширование и разбирал узкие места в сценариях с частыми чтениями.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": false,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "thin"
+          },
+          {
+            "quote": "Рефакторил legacy-сервисы, выносил повторяющуюся бизнес-логику и упрощал поддержку кода для дальнейших доработок.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": true,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "low_depth"
+          },
+          {
+            "quote": "Настраивал и сопровождал сервисы в Docker и Kubernetes, участвовал в развитии GitLab CI/CD и мониторинга через Prometheus и Grafana.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": false,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "low_depth"
+          },
+          {
+            "quote": "Повысил покрытие unit-тестами до 80% в ключевых backend-сервисах. Это снизило риск регрессий и упростило сопровождение.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": true,
+              "has_methodology": false,
+              "universal_consequence": true,
+              "generic_cliche": false
+            },
+            "findings": [
+              {
+                "rule": "FX-008",
+                "severity": "weak",
+                "note": "Метрика-улучшение без методики измерения (workload/baseline/инструмент)."
+              }
+            ],
+            "verdict_prelim": "thin",
+            "llm_verdict": "thin"
+          },
+          {
+            "quote": "Участвовал в code review и помогал менее опытным разработчикам с Go-кодом, тестами и разбором production-проблем.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": false,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "thin"
+          }
+        ]
+      },
+      {
+        "company": "TEN Development",
+        "position": "Golang-разработчик (Go Developer)",
+        "technologies": [
+          "Go",
+          "PostgreSQL",
+          "Redis",
+          "Kafka",
+          "Docker",
+          "Kubernetes",
+          "GitLab CI/CD",
+          "Prometheus",
+          "Grafana"
+        ],
+        "achievements": [
+          {
+            "quote": "Разрабатывал и поддерживал backend-сервисы на Go в составе ERP-системы для автоматизации внутренних бизнес-процессов.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": false,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "thin"
+          },
+          {
+            "quote": "Реализовывал новый функционал вместе с аналитиками, frontend-разработчиками, тестировщиками и дизайнерами: от уточнения требований до запуска в production.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": false,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "thin"
+          },
+          {
+            "quote": "Исправлял дефекты и рефакторил существующий код. Это повышало стабильность сервисов и упрощало дальнейшую поддержку.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": true,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "low_depth"
+          },
+          {
+            "quote": "Реализовывал backend-интеграции с использованием PostgreSQL, Redis и Kafka для обмена данными между внутренними системами.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": false,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "thin"
+          },
+          {
+            "quote": "Поддерживал сервисы в Docker, Kubernetes и GitLab CI/CD, участвовал в настройке пайплайнов сборки, тестирования и деплоя.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": false,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "low_depth"
+          },
+          {
+            "quote": "Проводил code review, помогал поддерживать единый стиль разработки и снижать количество ошибок до попадания изменений в основную ветку.",
+            "signals": {
+              "specificity": 1,
+              "has_metric": false,
+              "has_methodology": false,
+              "universal_consequence": false,
+              "generic_cliche": false
+            },
+            "findings": [],
+            "verdict_prelim": "thin",
+            "llm_verdict": "thin"
+          }
+        ]
+      }
+    ]
+  },
+  "gate": {
+    "proceed_to_adapt": false,
+    "reason": "FAIL (финал после семантической доводки): низкая глубина у 19/21 пунктов (90% ≥ 60%, FX-002/FX-014); одинаковый стек между работами Jaccard=0.73 ≥ 0.6 (FX-006/FX-010); механизм восстановим лишь у 2/21 пунктов, оба — на текущем месте (Kafka+outbox, pprof→sync.Pool). Глубина резко уступает заявленному уровню 4.5+ лет и стеку Temporal/outbox/профилирование (FX-017). Вердикт по FX-018 — «низкая доказательная глубина», не «кандидат врёт»."
+  },
+  "fx_rules_used": [
+    "FX-001",
+    "FX-002",
+    "FX-003",
+    "FX-004",
+    "FX-005",
+    "FX-006",
+    "FX-007",
+    "FX-008",
+    "FX-009",
+    "FX-010",
+    "FX-011",
+    "FX-012",
+    "FX-013",
+    "FX-014",
+    "FX-015",
+    "FX-016",
+    "FX-017",
+    "FX-018"
+  ]
+}

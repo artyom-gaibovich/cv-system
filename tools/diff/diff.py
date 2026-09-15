@@ -11,10 +11,12 @@ tools/resume/schema.json и выдаёт отчёт-JSON.
 
 Сравниваются только мутируемые адаптацией каналы:
   - список навыков          skills.professional, skills.target_keywords;
-  - стек проектов           experience[].technologies;
-  - формулировки            experience[].achievements, about.summary/motivation.
-Записи опыта матчатся по (company, period.start); расхождение фактов
-(company/period/position) выносится в warnings как сигнал нарушения «факты неизменны».
+  - стек проектов           experience[].projects[].technologies;
+  - формулировки            experience[].projects[].achievements, about.summary/motivation.
+Записи опыта матчатся по (company, period.start), проекты внутри записи —
+позиционно по индексу (адаптация переписывает пункт на месте, не меняя состав
+проектов). Расхождение фактов (company/period/position, состав и названия
+проектов) выносится в warnings как сигнал нарушения «факты неизменны».
 
 Если передан план адаптации (--plan), каждый добавленный ключ размечается:
   - covered — присутствовал в плане (channel1_skills ∪ channel2_terms);
@@ -141,8 +143,49 @@ def exp_key(entry):
     return (normalize(entry.get("company")), normalize(period.get("start")))
 
 
+def diff_projects(base_projects, adapted_projects, label, planned, gap):
+    """Диффит проекты записи опыта позиционно по индексу. Возвращает
+    (proj_entries, warnings, gap_leak): каналы стека и формулировок — на проект."""
+    base_projects = base_projects or []
+    adapted_projects = adapted_projects or []
+    proj_entries, warnings, gap_leak = [], [], []
+
+    if len(base_projects) != len(adapted_projects):
+        warnings.append(
+            f"«{label}»: изменилось число проектов "
+            f"({len(base_projects)} → {len(adapted_projects)}) — проверить факты")
+
+    for pi in range(min(len(base_projects), len(adapted_projects))):
+        bp = base_projects[pi] or {}
+        ap = adapted_projects[pi] or {}
+
+        if normalize(bp.get("name")) != normalize(ap.get("name")):
+            warnings.append(
+                f"«{label}»: изменено название проекта (факт): "
+                f"«{bp.get('name')}» → «{ap.get('name')}»")
+
+        tech_added, tech_removed = list_diff(bp.get("technologies"), ap.get("technologies"))
+        ach_changed, ach_added, ach_removed = align_achievements(
+            bp.get("achievements"), ap.get("achievements"))
+
+        tech_labeled, tech_leak = label_added(tech_added, planned, gap)
+        gap_leak.extend(tech_leak)
+
+        if tech_added or tech_removed or ach_changed or ach_added or ach_removed:
+            proj_entries.append({
+                "project": ap.get("name"),
+                "technologies_added": tech_labeled,
+                "technologies_removed": tech_removed,
+                "achievements_changed": ach_changed,
+                "achievements_added": ach_added,
+                "achievements_removed": ach_removed,
+            })
+
+    return proj_entries, warnings, gap_leak
+
+
 def diff_experience(base_exp, adapted_exp, planned, gap):
-    """Матчит записи опыта по (company, period.start) и диффит каналы записи."""
+    """Матчит записи опыта по (company, period.start), проекты — позиционно."""
     base_by = {exp_key(e): e for e in (base_exp or [])}
     adapted_by = {exp_key(e): e for e in (adapted_exp or [])}
 
@@ -160,23 +203,17 @@ def diff_experience(base_exp, adapted_exp, planned, gap):
             warnings.append(
                 f"«{label}»: изменена должность (факт): «{b.get('position')}» → «{a.get('position')}»")
 
-        tech_added, tech_removed = list_diff(b.get("technologies"), a.get("technologies"))
-        ach_changed, ach_added, ach_removed = align_achievements(
-            b.get("achievements"), a.get("achievements"))
+        proj_entries, proj_warnings, proj_leak = diff_projects(
+            b.get("projects"), a.get("projects"), label, planned, gap)
+        warnings.extend(proj_warnings)
+        gap_leak.extend(proj_leak)
 
-        tech_labeled, tech_leak = label_added(tech_added, planned, gap)
-        gap_leak.extend(tech_leak)
-
-        if tech_added or tech_removed or ach_changed or ach_added or ach_removed:
+        if proj_entries:
             entries.append({
                 "company": a.get("company"),
                 "position": a.get("position"),
                 "period_start": period.get("start"),
-                "technologies_added": tech_labeled,
-                "technologies_removed": tech_removed,
-                "achievements_changed": ach_changed,
-                "achievements_added": ach_added,
-                "achievements_removed": ach_removed,
+                "projects": proj_entries,
             })
 
     for key, b in base_by.items():
@@ -225,8 +262,10 @@ def build_report(base, adapted, plan, base_path, adapted_path, plan_path):
             "Нарушение evidence-гейта: в резюме попали gap-ключи (не подтверждены опытом): "
             + ", ".join(gap_leak))
 
-    tech_added_total = sum(len(e["technologies_added"]) for e in exp_entries)
-    ach_changed_total = sum(len(e["achievements_changed"]) for e in exp_entries)
+    tech_added_total = sum(
+        len(p["technologies_added"]) for e in exp_entries for p in e["projects"])
+    ach_changed_total = sum(
+        len(p["achievements_changed"]) for e in exp_entries for p in e["projects"])
 
     return {
         "meta": {

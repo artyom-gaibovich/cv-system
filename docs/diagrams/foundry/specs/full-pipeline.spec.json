@@ -34,7 +34,7 @@
     {"id": "g_cov",      "kind": "gateway", "name": "Покрытие ниши достаточно?", "lane": 2},
     {"id": "c_widen",    "kind": "task",    "name": "Расширяет нишу / меняет профиль сборки", "lane": 0, "row": "rework"},
 
-    {"id": "c_ch1",      "kind": "task",    "name": "Канал 1: covered-навыки → skills.professional / target_keywords (кэп ≈30, по df_pct)", "lane": 3},
+    {"id": "c_ch1",      "kind": "task",    "name": "Канал 1: covered-навыки → skills.professional (поле навыков площадки, кэп ≈30, по df_pct)", "lane": 3},
     {"id": "c_ch2",      "kind": "task",    "name": "Канал 2: covered-термины → experience.technologies (где подтверждён)", "lane": 3},
     {"id": "c_reform",   "kind": "task",    "name": "Переформулирует achievements / summary: что сделал → как именно → результат", "lane": 3},
     {"id": "c_evgate",   "kind": "task",    "name": "Evidence-гейт: неподтверждённый ключ не инжектируется; gap только показывается", "lane": 3},

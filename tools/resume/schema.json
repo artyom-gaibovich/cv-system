@@ -76,7 +76,7 @@
       "description": "Обязательный раздел: минимум одна запись опыта",
       "items": {
         "type": "object",
-        "required": ["company", "position", "period"],
+        "required": ["company", "position", "period", "projects"],
         "additionalProperties": false,
         "properties": {
           "company": {"type": "string"},
@@ -92,9 +92,22 @@
             }
           },
           "position": {"type": "string"},
-          "project": {"type": ["string", "null"]},
-          "achievements": {"type": "array", "items": {"type": "string"}},
-          "technologies": {"type": "array", "items": {"type": "string"}}
+          "projects": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Проекты внутри места работы: минимум один. У каждого проекта свои достижения, стек и (при подряде) подрядчик — они не смешиваются между проектами одной компании.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {"type": ["string", "null"], "description": "Название проекта; null, если у единственного проекта имени нет"},
+                "description": {"type": ["string", "null"], "description": "Описание проекта и роли на нём"},
+                "contractor": {"type": ["string", "null"], "description": "Необязательно: подрядчик/аутстафф-компания, через которую велась работа на проекте"},
+                "achievements": {"type": "array", "items": {"type": "string"}},
+                "technologies": {"type": "array", "items": {"type": "string"}}
+              }
+            }
+          }
         }
       }
     },
@@ -127,7 +140,7 @@
           }
         },
         "professional": {"type": "array", "items": {"type": "string"}},
-        "target_keywords": {"type": "array", "items": {"type": "string"}}
+        "target_keywords": {"type": "array", "items": {"type": "string"}, "description": "Служебное поле: каналом 1 не заполняется и в тело резюме не выводится; ключевые слова ниши размещаются в тексте опыта (канал 2)"}
       }
     },
     "about": {

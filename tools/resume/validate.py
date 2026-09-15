@@ -72,6 +72,26 @@ def validate(data):
         if not str(exp.get("position") or "").strip():
             errors.append(f"{tag}.position: не указана должность")
 
+        projects = exp.get("projects")
+        if not isinstance(projects, list) or not projects:
+            errors.append(
+                f"{tag}.projects: обязателен минимум один проект — достижения и стек хранятся внутри проекта"
+            )
+            projects = []
+        for pindex, proj in enumerate(projects):
+            proj = proj or {}
+            ptag = f"{tag}.projects[{pindex}]"
+            has_name = bool(str(proj.get("name") or "").strip())
+            has_desc = bool(str(proj.get("description") or "").strip())
+            if not has_name and not has_desc:
+                warnings.append(
+                    f"{ptag}: у проекта нет ни названия, ни описания — непонятно, что это за проект"
+                )
+            if not (proj.get("achievements") or proj.get("technologies")):
+                warnings.append(
+                    f"{ptag}: у проекта нет ни достижений, ни технологий"
+                )
+
         period = exp.get("period") or {}
         start = parse_month(period.get("start"))
         end = parse_month(period.get("end"))

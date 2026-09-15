@@ -1,0 +1,116 @@
+﻿skill,df,df_pct
+node.js,114,47.3
+typescript,89,36.9
+javascript,73,30.3
+postgresql,59,24.5
+react,56,23.2
+git,43,17.8
+docker,37,15.4
+rest api,32,13.3
+sql,25,10.4
+python,24,10.0
+redis,22,9.1
+php,21,8.7
+html,17,7.1
+kubernetes,16,6.6
+next.js,16,6.6
+ci/cd,15,6.2
+linux,15,6.2
+mysql,14,5.8
+clickhouse,12,5.0
+rabbitmq,12,5.0
+английский — b1 — средний,12,5.0
+mongodb,11,4.6
+api,10,4.1
+java,9,3.7
+nestjs,9,3.7
+управление командой,9,3.7
+html5,8,3.3
+английский язык,8,3.3
+go,7,2.9
+golang,7,2.9
+nest.js,7,2.9
+rest,7,2.9
+temporal,7,2.9
+английский — b2 — средне-продвинутый,7,2.9
+css,6,2.5
+graphql,6,2.5
+js,6,2.5
+laravel,6,2.5
+liquidjs,6,2.5
+redux,6,2.5
+vue.js,6,2.5
+разработка по,6,2.5
+angular,5,2.1
+css3,5,2.1
+gitlab ci,5,2.1
+kafka,5,2.1
+llm,5,2.1
+ms sql,5,2.1
+vuejs,5,2.1
+деловая коммуникация,5,2.1
+apache kafka,4,1.7
+devops,4,1.7
+frontend,4,1.7
+gitlab,4,1.7
+grafana,4,1.7
+http,4,1.7
+react native,4,1.7
+swagger,4,1.7
+ai,3,1.2
+c++,3,1.2
+fastapi,3,1.2
+flutter,3,1.2
+github,3,1.2
+helm,3,1.2
+json api,3,1.2
+nosql,3,1.2
+prisma,3,1.2
+terraform,3,1.2
+webpack,3,1.2
+websocket,3,1.2
+аналитическое мышление,3,1.2
+битрикс24,3,1.2
+веб-программирование,3,1.2
+микросервисная архитектура,3,1.2
+ооп,3,1.2
+разработка нового продукта,3,1.2
+системный анализ,3,1.2
+субд,3,1.2
+agile project management,2,0.8
+angularjs,2,0.8
+ansible,2,0.8
+bash,2,0.8
+bullmq,2,0.8
+c#,2,0.8
+claude code,2,0.8
+dart,2,0.8
+docker-compose,2,0.8
+elk,2,0.8
+express.js,2,0.8
+frontend-разработка,2,0.8
+jest,2,0.8
+jwt,2,0.8
+langchain,2,0.8
+nginx,2,0.8
+oracle pl/sql,2,0.8
+playwright,2,0.8
+pytorch,2,0.8
+qa,2,0.8
+redux toolkit,2,0.8
+soap,2,0.8
+solid,2,0.8
+ssr,2,0.8
+supabase,2,0.8
+typeorm,2,0.8
+unit testing,2,0.8
+unity,2,0.8
+video streaming,2,0.8
+vue,2,0.8
+yii,2,0.8
+английский — a1 — начальный,2,0.8
+английский — a2 — элементарный,2,0.8
+организаторские навыки,2,0.8
+постановка задач разработчикам,2,0.8
+руководство коллективом,2,0.8
+управление процессами,2,0.8
